@@ -18,8 +18,8 @@ android {
     // A floor, not the target phone: the Kompakt runs 31. Nothing here needs anything newer than 28.
     minSdk = 28
     targetSdk = 36
-    versionCode = 206
-    versionName = "1.3.76"
+    versionCode = 207
+    versionName = "1.3.77"
   }
 
   // A real keystore in signing/ signs every build type when it is present, so the
