@@ -141,7 +141,7 @@ private fun LibriVoxLine(
             book.keeping != null -> Unit
             book.onPhone -> RowIcon(Icons.Delete, stringResource(R.string.librivox_cd_take_off), onTakeOff)
             else -> {
-                BarText(stringResource(R.string.library_keep_action), onDownload)
+                RowIcon(Icons.Download, stringResource(R.string.library_keep_action), onDownload)
                 RowIcon(Icons.Close, stringResource(R.string.librivox_cd_remove), onRemove)
             }
         }
