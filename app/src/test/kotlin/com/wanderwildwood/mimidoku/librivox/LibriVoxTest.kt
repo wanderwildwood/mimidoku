@@ -12,7 +12,7 @@ class LibriVoxTest {
 
     @Test
     fun chapterIdGivesBackItsAddress() {
-        val url = "https://www.archive.org/download/a_book_librivox/abook_01_author_64kb.mp3"
+        val url = "https://www.archive.org/download/book/part_01_64kb.mp3"
         val chapter = LibriVox.chapterUri("253", url)
         assertTrue(LibriVox.isLibriVox(chapter))
         assertEquals(url, LibriVox.streamUrlOf(chapter))
