@@ -433,7 +433,18 @@ private fun Mimidoku(
                 val failedAt = it.playerError?.timestampMs
                 if (failedAt != null && failedAt != failureSaidAt) {
                     failureSaidAt = failedAt
-                    notice = context.getString(R.string.player_cannot_open)
+                    // A LibriVox book that is not on the phone fails for want of the internet, and
+                    // "moved or deleted" would send the reader looking for files that never were.
+                    val streaming = playing?.uri
+                        ?.takeIf(LibriVox::isLibriVox)
+                        ?.let { uri -> library.chaptersOf(uri).any { !it.audioUri.startsWith("file:") } } == true
+                    notice = context.getString(
+                        if (streaming) {
+                            R.string.librivox_cannot_play
+                        } else {
+                            R.string.player_cannot_open
+                        },
+                    )
                 }
                 // Whole seconds, assigned only when they change: every other half-second the
                 // screen would be told about a position it draws no differently, and the panel
@@ -908,6 +919,15 @@ private fun Mimidoku(
     }.collectAsState(initial = emptySet())
     LaunchedEffect(libriVoxOnPhone) {
         libriVoxSizes = libriVoxOnPhone.associateWith { AbsDownloader.sizeOf(context, library.library, it) }
+    }
+    // The book in the player has just come down whole: from now on it plays from the files.
+    LaunchedEffect(libriVoxOnPhone, controller) {
+        val book = playing ?: return@LaunchedEffect
+        val c = controller ?: return@LaunchedEffect
+        if (book.uri !in libriVoxOnPhone) return@LaunchedEffect
+        val fresh = library.chaptersOf(book.uri)
+        chapters = fresh
+        c.takeFiles(context, fresh)
     }
 
     // Asked as the reader types, once they stop for a moment: two requests a search, and the
@@ -2564,27 +2584,47 @@ private suspend fun MediaController.load(
     // Only the artwork is set here. Everything else the notification shows - the title, the
     // author - is read out of the file itself, and a field set on the item would override it.
     val cover = CoverArt.mark(context)
-    setMediaItems(
-        chapters.map {
-            MediaItem.Builder()
-                // The id is what the chapter is and the uri is where its audio sits, and they
-                // are only the same thing for a file on the card. Everything that remembers a
-                // place -- the position writer, the sleep timer, a bookmark -- reads the id.
-                .setMediaId(it.uri)
-                .setUri(it.audioUri)
-                .setMediaMetadata(
-                    MediaMetadata.Builder()
-                        .setArtworkData(cover, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
-                        .build()
-                )
-                .build()
-        }
-    )
+    setMediaItems(chapters.map { it.toMediaItem(cover) })
     // Pick up where the reader left off, if they have been here before.
     // A finished book begins again from the top rather than being offered at its last second.
     val resumeAt = chapters.indexOfFirst { it.uri == book.currentChapterUri }
     if (resumeAt >= 0 && !book.isFinished()) seekTo(resumeAt, book.positionMs)
     prepare()
+}
+
+/**
+ * One chapter as the player holds it. The id is what the chapter is and the uri is where its
+ * audio sits, and they are only the same thing for a file on the card. Everything that remembers
+ * a place -- the position writer, the sleep timer, a bookmark -- reads the id.
+ */
+private fun ChapterEntity.toMediaItem(cover: ByteArray?): MediaItem =
+    MediaItem.Builder()
+        .setMediaId(uri)
+        .setUri(audioUri)
+        .setMediaMetadata(
+            MediaMetadata.Builder()
+                .setArtworkData(cover, MediaMetadata.PICTURE_TYPE_FRONT_COVER)
+                .build()
+        )
+        .build()
+
+/**
+ * A LibriVox book downloaded while the player holds it still has the addresses it streamed from,
+ * and with the wifi off it stops at the next chapter it had not fetched (seen on the test
+ * Kompakt, 12-19). So once the whole book is on the phone the player is handed the files, at the
+ * same chapter and the same millisecond, playing or not as it was. Handed over whole rather than
+ * one chapter at a time: replacing items one by one through the controller left the player
+ * holding a single chapter (test Kompakt, 12-19).
+ */
+private suspend fun MediaController.takeFiles(context: android.content.Context, chapters: List<ChapterEntity>) {
+    if (!holds(chapters) || playerError != null) return
+    val cover = CoverArt.mark(context)
+    val index = currentMediaItemIndex.coerceIn(chapters.indices)
+    val at = currentPosition.coerceAtLeast(0L)
+    val wasPlaying = playWhenReady
+    setMediaItems(chapters.map { it.toMediaItem(cover) }, index, at)
+    prepare()
+    playWhenReady = wasPlaying
 }
 
 /** Long enough to read a three-word sentence, short enough not to become part of the screen. */

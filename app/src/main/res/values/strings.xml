@@ -465,5 +465,6 @@
     <string name="librivox_answered">LibriVox answered %1$d.</string>
     <string name="librivox_unreadable">LibriVox sent something this app could not read.</string>
     <string name="librivox_book_empty">LibriVox has no recordings listed for that book.</string>
+    <string name="librivox_cannot_play">This book could not be played. A LibriVox book plays from the internet until it is downloaded: check the connection and try again.</string>
     <string name="library_download_failed_short">Download failed</string>
 </resources>

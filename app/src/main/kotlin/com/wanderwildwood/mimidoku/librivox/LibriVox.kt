@@ -83,13 +83,22 @@ object LibriVox {
      * The catalogue matches a title from its start (a query of "pride" finds "Pride and
      * Prejudice") and an author by surname only, so the author search is given the last word: a
      * reader typing "jane austen" means Austen. Nothing found is an empty list, not a failure.
+     *
+     * Most of the catalogue files a title without its "The", "A" or "An" ("Christmas Carol"), and
+     * newer entries keep it, so a title that starts with one is asked for both ways.
      */
     suspend fun search(query: String, resources: Resources): AbsResult<List<Hit>> {
         val words = query.trim()
         if (words.length < 2) return AbsResult.Success(emptyList())
         val fields = "{id,title,authors,totaltimesecs,language}"
-        val byTitle = get("title=" + enc("^$words") + "&fields=" + enc(fields) + "&limit=$LIMIT", resources)
-        if (byTitle is AbsResult.Failure) return byTitle
+        val titles = listOf(words, withoutArticle(words)).filter { it.length >= 2 }.distinct()
+        val byTitle = mutableListOf<JSONObject?>()
+        for (title in titles) {
+            when (val got = get("title=" + enc("^$title") + "&fields=" + enc(fields) + "&limit=$LIMIT", resources)) {
+                is AbsResult.Failure -> return got
+                is AbsResult.Success -> byTitle += got.value
+            }
+        }
         val surname = words.substringAfterLast(' ')
         val byAuthor = if (surname.length < 2) {
             AbsResult.Success(null)
@@ -98,7 +107,7 @@ object LibriVox {
         }
         if (byAuthor is AbsResult.Failure) return byAuthor
         val hits = LinkedHashMap<String, Hit>()
-        for (json in listOfNotNull((byTitle as AbsResult.Success).value, (byAuthor as AbsResult.Success).value)) {
+        for (json in (byTitle + (byAuthor as AbsResult.Success).value).filterNotNull()) {
             parseBooks(json).forEach { hits.putIfAbsent(it.id, it) }
         }
         return AbsResult.Success(hits.values.toList())
@@ -195,6 +204,10 @@ object LibriVox {
                 connection?.disconnect()
             }
         }
+
+    /** A title without the English article it starts with, if it starts with one. */
+    internal fun withoutArticle(title: String): String =
+        title.replaceFirst(Regex("^(the|a|an)\\s+", RegexOption.IGNORE_CASE), "").trim()
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 

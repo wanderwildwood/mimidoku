@@ -64,4 +64,13 @@ class LibriVoxTest {
         assertEquals("https://www.archive.org/download/b/two.mp3", parsed[1].url)
         assertEquals(1132L, parsed[0].seconds)
     }
+
+    @Test
+    fun aLeadingArticleIsAlsoSearchedWithout() {
+        assertEquals("Christmas Carol", LibriVox.withoutArticle("A Christmas Carol"))
+        assertEquals("happy prince", LibriVox.withoutArticle("the happy prince"))
+        assertEquals("Outback Marriage", LibriVox.withoutArticle("An  Outback Marriage"))
+        assertEquals("Theodora", LibriVox.withoutArticle("Theodora"))
+        assertEquals("Anna Karenina", LibriVox.withoutArticle("Anna Karenina"))
+    }
 }
