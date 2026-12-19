@@ -1,5 +1,6 @@
 package com.wanderwildwood.mimidoku.server
 
+import com.wanderwildwood.mimidoku.librivox.LibriVox
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -124,7 +125,9 @@ class KeepService : Service() {
     private suspend fun keep(uri: String, title: String): String {
         val preferences = Preferences.of(this)
         val client: BookFiles =
-            if (uri.startsWith(NextcloudSync.bookUri(""))) {
+            if (LibriVox.isLibriVox(uri)) {
+                LibriVox.Files
+            } else if (uri.startsWith(NextcloudSync.bookUri(""))) {
                 // Home's account, when it is the one in use, is asked for again before each book.
                 if (preferences.usesHomeAccount) HomeLink.refresh(this, stopDownloads = false)
                 if (preferences.usesHomeAccount && !preferences.hasNextcloud) {

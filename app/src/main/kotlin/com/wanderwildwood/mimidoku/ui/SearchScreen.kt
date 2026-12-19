@@ -68,6 +68,9 @@ fun SearchScreen(
     // True only on a fresh visit from the library; [onArrivalFocused] tells the caller it was used.
     focusOnArrival: Boolean = false,
     onArrivalFocused: () -> Unit = {},
+    // Null while LibriVox is off, which leaves this screen exactly as it was.
+    libriVox: LibriVoxSearch? = null,
+    onLibriVoxClick: (BookRow) -> Unit = {},
 ) {
     val fieldFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -142,7 +145,7 @@ fun SearchScreen(
                 }
             }
         } else {
-            if (found.isEmpty()) {
+            if (found.isEmpty() && libriVox == null) {
                 TextMMD(
                     text = stringResource(R.string.search_none, query.trim()),
                     style = MaterialTheme.typography.bodyLarge,
@@ -151,10 +154,47 @@ fun SearchScreen(
                 )
             } else {
                 PagedColumn(modifier = Modifier.weight(1f), state = foundListState, showCutRow = true) {
+                    if (found.isEmpty()) {
+                        item(key = "none") {
+                            TextMMD(
+                                text = stringResource(R.string.search_none, query.trim()),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = Color.Black,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp),
+                            )
+                        }
+                    }
                     items(found, key = { it.id }) { book ->
                         Column {
                             BookLine(book = book, showAuthor = true, onClick = { onBookClick(book) })
                             DottedRule()
+                        }
+                    }
+                    // Below the reader's own books, under its own heading: these are not in the
+                    // library until one is tapped, and the heading is what says so.
+                    if (libriVox != null) {
+                        item(key = "librivox") {
+                            Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp)) {
+                                TextMMD(
+                                    text = stringResource(R.string.search_from_librivox),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = Color.Black,
+                                )
+                                libriVox.status?.let {
+                                    TextMMD(
+                                        text = it,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color.Black,
+                                        modifier = Modifier.padding(top = 8.dp),
+                                    )
+                                }
+                            }
+                        }
+                        items(libriVox.hits, key = { "lv-" + it.id }) { book ->
+                            Column {
+                                BookLine(book = book, showAuthor = true, onClick = { onLibriVoxClick(book) })
+                                DottedRule()
+                            }
                         }
                     }
                 }
@@ -170,3 +210,6 @@ fun SearchScreen(
         }
     }
 }
+
+/** What LibriVox found for the query: a line to say where it has got to, and the books. */
+data class LibriVoxSearch(val status: String?, val hits: List<BookRow>)

@@ -2,7 +2,7 @@
 
 Audio Reader plays audiobooks that are on your phone. It talks to nothing on the internet
 and to no one at all, unless you give it the address of your own audiobook server or your
-Nextcloud — and then it talks only to those.
+Nextcloud, or turn on LibriVox — and then it talks only to those.
 
 This file describes what is true of the code in this repository *today*. When that changes,
 this file changes in the same commit as the code that changed it.
@@ -69,8 +69,8 @@ is a permission, and the app sends none of them anything:
 
 ## What leaves the phone
 
-Nothing, until you add a server or a Nextcloud folder. Then: requests to those, and nowhere
-else. Not for
+Nothing, until you add a server or a Nextcloud folder, or turn on LibriVox. Then: requests to
+those, and nowhere else. Not for
 cover art, not for metadata, not for a catalog lookup, not for crash reports. There is no
 analytics code here and no third party to send anything to. A book you are reading is not
 something anyone else needs to know about.
@@ -119,6 +119,25 @@ Books you download are kept in the app's own folder — on the phone, or on a me
 you choose that in Settings — which means uninstalling the app takes them with it. On Android 11 and later (the Kompakt
 runs 12) no other app on the phone can read them; on older Android an app with storage access
 could. A memory card can always be taken out and read in a computer.
+
+## LibriVox
+
+LibriVox (librivox.org) is a catalogue of public-domain books read aloud by volunteers. It is off
+until you turn it on (Settings → LibriVox), and turning it off stops it again. While it is on:
+
+- **Search** sends what you type, once you stop typing for a moment and only when it is at least two
+  letters, to LibriVox's catalogue (librivox.org), which answers with the books whose title starts
+  with it or whose author has it as a surname.
+- **Tapping a book** asks the catalogue for that book's chapters and adds it to your library.
+- **Playing it** fetches the recording from the Internet Archive (archive.org), where LibriVox keeps
+  its audio, chapter by chapter as you listen. **Download** fetches the whole book once, to the
+  app's own folder, so it plays with no internet at all.
+
+Every one of these requests says it comes from Audio Reader (its version and this repository's
+address), and carries nothing else about you: no account, no identifier, no place in a book.
+LibriVox and the Internet Archive see your phone's internet address, as any website does; what
+they keep is up to them (librivox.org and archive.org each have a privacy policy). Where you are
+in a book stays on the phone.
 
 ## What is stored
 

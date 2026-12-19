@@ -1,5 +1,6 @@
 package com.wanderwildwood.mimidoku.server
 
+import com.wanderwildwood.mimidoku.librivox.LibriVox
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
@@ -80,8 +81,15 @@ object AbsDownloader {
     /** Whether every chapter of a book is on the phone. Anything less is not a kept book. */
     suspend fun isKept(dao: LibraryDao, bookUri: String): Boolean {
         val chapters = dao.chaptersOf(bookUri)
-        return chapters.isNotEmpty() && chapters.all { it.audioUri.isNotEmpty() }
+        return chapters.isNotEmpty() && chapters.all { isOnPhone(it) }
     }
+
+    /**
+     * Whether a chapter's audio is a file here. Anything this downloader writes is a file; a
+     * LibriVox chapter that has not been kept carries the address it streams from instead, which
+     * is audio but not audio on the phone.
+     */
+    private fun isOnPhone(chapter: ChapterEntity) = chapter.audioUri.startsWith("file:")
 
     /**
      * Fetches a whole book, chapter by chapter.
@@ -107,7 +115,7 @@ object AbsDownloader {
         var done = 0
         for (chapter in chapters) {
             coroutineContext.ensureActive()
-            if (chapter.audioUri.isNotEmpty()) {
+            if (isOnPhone(chapter)) {
                 done++
                 onProgress(done, chapters.size, 1f)
                 continue
@@ -242,16 +250,20 @@ object AbsDownloader {
     /**
      * Gives a book back to the server: the audio goes, the row stays, and so does every bookmark
      * and the reader's place in it. Getting it again picks all of that back up.
+     *
+     * A LibriVox book goes back to playing from the internet: each chapter is given its address
+     * again, and the book stays playable.
      */
     suspend fun remove(context: Context, dao: LibraryDao, bookUri: String): Int {
         var removed = 0
+        val streams = LibriVox.isLibriVox(bookUri)
         for (chapter in dao.chaptersOf(bookUri)) {
             fileOf(chapter)?.takeIf { it.exists() }?.let {
                 if (it.delete()) removed++
             }
-            dao.setChapterAudio(chapter.uri, "")
+            dao.setChapterAudio(chapter.uri, if (streams) LibriVox.streamUrlOf(chapter.uri).orEmpty() else "")
         }
-        dao.setKept(bookUri, false)
+        dao.setKept(bookUri, streams)
         return removed
     }
 }

@@ -256,6 +256,29 @@ interface LibraryDao {
         deleteOrphanedMarks()
     }
 
+    @Query("DELETE FROM books WHERE uri = :uri")
+    suspend fun deleteBook(uri: String)
+
+    /** One book out of the library, with its chapters, bookmarks and marks. */
+    @Transaction
+    suspend fun forgetBook(uri: String) {
+        deleteBook(uri)
+        deleteOrphanedChapters()
+        deleteOrphanedBookmarks()
+        deleteOrphanedMarks()
+    }
+
+    /**
+     * The books of one source whose every chapter is a file on the phone, as that changes. For
+     * LibriVox, whose books play from the internet until they are kept: kept there means playable,
+     * so this is the only way to tell which ones would still play with the wifi off.
+     */
+    @Query(
+        "SELECT uri FROM books WHERE sourceType = :sourceType AND NOT EXISTS " +
+            "(SELECT 1 FROM chapters WHERE chapters.bookUri = books.uri AND chapters.audioUri NOT LIKE 'file:%')",
+    )
+    fun booksAllOnPhoneNow(sourceType: String): Flow<List<String>>
+
     /**
      * A book's length is its chapters', and is stored rather than summed on every read: the
      * library screen would otherwise run one aggregate per row on the thread that draws it.

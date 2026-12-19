@@ -52,6 +52,10 @@ import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.MoreExecutors
 import com.wanderwildwood.mimidoku.BuildConfig
+import com.wanderwildwood.mimidoku.librivox.LibriVox
+import com.wanderwildwood.mimidoku.ui.LibriVoxRow
+import com.wanderwildwood.mimidoku.ui.LibriVoxScreen
+import com.wanderwildwood.mimidoku.ui.LibriVoxSearch
 import com.wanderwildwood.mimidoku.data.BookEntity
 import com.wanderwildwood.mimidoku.data.ChapterEntity
 import com.wanderwildwood.mimidoku.data.MarkEntity
@@ -215,6 +219,7 @@ private sealed interface Screen {
     data object Folders : Screen
     data object Server : Screen
     data object Nextcloud : Screen
+    data object LibriVox : Screen
 }
 
 /** A preference the reader has opened, and is about to change or leave alone. */
@@ -376,6 +381,14 @@ private fun Mimidoku(
     var keptSizes by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     // A book the reader has asked to give back, waiting on the question being answered.
     var givingBack by remember { mutableStateOf<KeptBook?>(null) }
+    // LibriVox: what Search found for the query, where that search has got to, a book being
+    // added from it, and the two questions its own screen asks.
+    var libriVoxHits by remember { mutableStateOf<List<LibriVox.Hit>>(emptyList()) }
+    var libriVoxStatus by remember { mutableStateOf<String?>(null) }
+    var libriVoxAdding by remember { mutableStateOf(false) }
+    var takingOff by remember { mutableStateOf<LibriVoxRow?>(null) }
+    var removingLv by remember { mutableStateOf<LibriVoxRow?>(null) }
+    var libriVoxSizes by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
     // Something the app has to say: a file that cannot be opened, places saved or not.
     var notice by remember { mutableStateOf<String?>(null) }
     // The folder whose reading is being asked about: set when one is granted, and again whenever
@@ -889,6 +902,65 @@ private fun Mimidoku(
         library.library.serverBooksWithAudioNow().distinctUntilChanged().map { it.toSet() }
     }.collectAsState(initial = emptySet())
 
+    // The LibriVox books that would play with the wifi off: every chapter a file on the phone.
+    val libriVoxOnPhone by remember(library) {
+        library.library.booksAllOnPhoneNow(LibriVox.SOURCE).distinctUntilChanged().map { it.toSet() }
+    }.collectAsState(initial = emptySet())
+    LaunchedEffect(libriVoxOnPhone) {
+        libriVoxSizes = libriVoxOnPhone.associateWith { AbsDownloader.sizeOf(context, library.library, it) }
+    }
+
+    // Asked as the reader types, once they stop for a moment: two requests a search, and the
+    // catalogue asks to be used considerately. Nothing at all while LibriVox is off.
+    LaunchedEffect(query, preferences.libriVox, screen == Screen.Search) {
+        val words = query.trim()
+        if (!preferences.libriVox || screen != Screen.Search || words.length < 2) {
+            libriVoxHits = emptyList()
+            libriVoxStatus = null
+            return@LaunchedEffect
+        }
+        libriVoxStatus = context.getString(R.string.librivox_searching)
+        delay(700)
+        when (val found = LibriVox.search(words, context.resources)) {
+            is AbsResult.Failure -> {
+                libriVoxHits = emptyList()
+                libriVoxStatus = found.message
+            }
+            is AbsResult.Success -> {
+                libriVoxHits = found.value
+                libriVoxStatus = if (found.value.isEmpty()) context.getString(R.string.librivox_found_none) else null
+            }
+        }
+    }
+
+    // A LibriVox book tapped in Search: one already in the library opens as it is; a new one is
+    // asked for its chapters, added, and started.
+    val openLibriVox: (String) -> Unit = { id ->
+        val uri = LibriVox.bookUri(id)
+        val have = books.firstOrNull { it.uri == uri }
+        if (have != null) {
+            openBook(have)
+        } else if (!libriVoxAdding) {
+            libriVoxAdding = true
+            val title = libriVoxHits.firstOrNull { it.id == id }?.title.orEmpty()
+            libriVoxStatus = context.getString(R.string.librivox_adding, title)
+            scope.launch {
+                try {
+                    when (val got = LibriVox.book(id, context.resources)) {
+                        is AbsResult.Failure -> libriVoxStatus = got.message
+                        is AbsResult.Success -> {
+                            val row = LibriVox.add(library.library, got.value)
+                            libriVoxStatus = null
+                            openBook(row)
+                        }
+                    }
+                } finally {
+                    libriVoxAdding = false
+                }
+            }
+        }
+    }
+
     // Every book downloaded from a server or a Nextcloud folder; each screen shows its own.
     val keptBooks = remember(books, keptSizes, withAudio) {
         books.filter { isServerSource(it.sourceType) && (it.kept || it.uri in withAudio) }
@@ -956,6 +1028,7 @@ private fun Mimidoku(
             Screen.Folders -> Screen.Settings
             Screen.Server -> Screen.Settings
             Screen.Nextcloud -> Screen.Settings
+            Screen.LibriVox -> Screen.Settings
             else -> Screen.Library
         }
     }
@@ -1247,6 +1320,26 @@ private fun Mimidoku(
                         foundListState = searchFoundList,
                         focusOnArrival = searchFocusPending,
                         onArrivalFocused = { searchFocusPending = false },
+                        libriVox = if (preferences.libriVox && query.trim().length >= 2) {
+                            LibriVoxSearch(
+                                status = libriVoxStatus,
+                                hits = libriVoxHits.map { hit ->
+                                    BookRow(
+                                        id = hit.id,
+                                        title = hit.title,
+                                        author = hit.author,
+                                        duration = (hit.seconds * 1000).takeIf { it > 0 }?.asClock(),
+                                        percent = null,
+                                        // English is most of the catalogue; any other language is said.
+                                        state = hit.language?.takeIf { !it.equals("English", ignoreCase = true) }
+                                            ?: stringResource(R.string.librivox_in_library).takeIf { books.any { it.uri == LibriVox.bookUri(hit.id) } },
+                                    )
+                                },
+                            )
+                        } else {
+                            null
+                        },
+                        onLibriVoxClick = { row -> openLibriVox(row.id) },
                     )
                 }
 
@@ -1414,6 +1507,32 @@ private fun Mimidoku(
                                 serverBusy = false
                             }
                         },
+                    )
+                }
+
+                Screen.LibriVox -> {
+                    val rows = remember(books, libriVoxOnPhone, libriVoxSizes, keepingNow, preferences.failedDownloads) {
+                        books.filter { it.sourceType == LibriVox.SOURCE }
+                            .sortedBy { it.shownTitle().lowercase() }
+                            .map {
+                                LibriVoxRow(
+                                    id = it.uri,
+                                    title = it.shownTitle(),
+                                    author = it.shownAuthor(),
+                                    size = libriVoxSizes[it.uri]?.asSize(context.resources),
+                                    onPhone = it.uri in libriVoxOnPhone,
+                                    keeping = keepingNow?.takeIf { k -> k.first == it.uri }?.second,
+                                    failed = it.uri in preferences.failedDownloads,
+                                )
+                            }
+                    }
+                    LibriVoxScreen(
+                        books = rows,
+                        onBack = { screen = Screen.Settings },
+                        onOpen = { row -> books.firstOrNull { it.uri == row.id }?.let(openBook) },
+                        onDownload = { row -> books.firstOrNull { it.uri == row.id }?.let { keeping = it } },
+                        onTakeOff = { takingOff = it },
+                        onRemove = { removingLv = it },
                     )
                 }
 
@@ -1644,9 +1763,35 @@ private fun Mimidoku(
                                     },
                                 ),
                             )
+                            // The third place books come from, and the only one that is a switch:
+                            // there is nothing to sign in to. Its books have a row of their own
+                            // under it while it is on.
+                            add(
+                                SettingRow(
+                                    key = "librivox",
+                                    title = stringResource(R.string.settings_librivox),
+                                    value = null,
+                                    toggle = preferences.libriVox,
+                                ),
+                            )
+                            if (preferences.libriVox) {
+                                val fromLv = books.count { it.sourceType == LibriVox.SOURCE }
+                                add(
+                                    SettingRow(
+                                        key = "libriVoxBooks",
+                                        title = stringResource(R.string.settings_librivox_books),
+                                        value = if (fromLv == 0) {
+                                            stringResource(R.string.settings_librivox_none)
+                                        } else {
+                                            stringResource(R.string.settings_server_kept, libriVoxOnPhone.size, fromLv)
+                                        },
+                                        beneath = true,
+                                    ),
+                                )
+                            }
                             // Only where there is a card to choose, and only with a server to fetch
                             // from: it is a question about where fetched books go and nothing else.
-                            if ((preferences.hasServer || preferences.hasNextcloud) && AbsDownloader.card(context) != null) {
+                            if ((preferences.hasServer || preferences.hasNextcloud || preferences.libriVox) && AbsDownloader.card(context) != null) {
                                 add(
                                     SettingRow(
                                         key = "keepon",
@@ -1761,6 +1906,8 @@ private fun Mimidoku(
                                 // What one screen last said is not news on the other.
                                 "server" -> { if (!serverBusy) serverStatus = null; screen = Screen.Server }
                                 "nextcloud" -> { if (!serverBusy) serverStatus = null; screen = Screen.Nextcloud }
+                                "librivox" -> preferences.libriVox = !preferences.libriVox
+                                "libriVoxBooks" -> screen = Screen.LibriVox
                                 "shelving" -> editing = Editing.Shelving
                                 "unhide" -> {
                                     preferences.hiddenBooks = emptySet()
@@ -1885,6 +2032,54 @@ private fun Mimidoku(
                     AbsDownloader.remove(context, library.library, book.id)
                     // The row it was on goes; what it was taking up goes with it.
                     keptSizes = keptSizes - book.id
+                }
+            },
+        )
+    }
+
+    // A LibriVox book off the phone goes back to playing from the internet, from the same place.
+    // The player is left alone unless it is this book, which is put down so it does not go on
+    // reading files that are no longer there.
+    takingOff?.let { row ->
+        ConfirmDialog(
+            title = stringResource(R.string.librivox_take_off_title, row.title),
+            action = stringResource(R.string.librivox_take_off_action),
+            onDismiss = { takingOff = null },
+            onConfirm = {
+                takingOff = null
+                scope.launch {
+                    if (playing?.uri == row.id) {
+                        controller?.stop()
+                        controller?.clearMediaItems()
+                        playing = null
+                        chapters = emptyList()
+                        marks = emptyList()
+                    }
+                    AbsDownloader.remove(context, library.library, row.id)
+                }
+            },
+        )
+    }
+
+    // Out of the library altogether, with the place and the bookmarks: asked first, because
+    // those cannot be fetched again.
+    removingLv?.let { row ->
+        ConfirmDialog(
+            title = stringResource(R.string.librivox_remove_title, row.title),
+            action = stringResource(R.string.librivox_remove_action),
+            onDismiss = { removingLv = null },
+            onConfirm = {
+                removingLv = null
+                scope.launch {
+                    if (playing?.uri == row.id) {
+                        controller?.stop()
+                        controller?.clearMediaItems()
+                        playing = null
+                        chapters = emptyList()
+                        marks = emptyList()
+                    }
+                    AbsDownloader.remove(context, library.library, row.id)
+                    library.library.forgetBook(row.id)
                 }
             },
         )

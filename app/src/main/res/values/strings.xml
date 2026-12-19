@@ -439,4 +439,31 @@
     <string name="settings_dark">Dark mode</string>
     <string name="page_arrow_previous">Previous page</string>
     <string name="page_arrow_next">Next page</string>
+    <!-- LibriVox: public-domain audiobooks, off until turned on in Settings. -->
+    <string name="settings_librivox">LibriVox</string>
+    <string name="settings_librivox_books">LibriVox books</string>
+    <string name="settings_librivox_none">None yet — find them in Search</string>
+    <string name="librivox_title">LibriVox</string>
+    <string name="librivox_intro">Free audiobooks of public-domain books, read by LibriVox volunteers. Search finds them under your own books: tap one to add it and start listening. It plays from the internet; download it to listen without one.</string>
+    <string name="librivox_none_yet">No LibriVox books yet. Search for a title, or an author\'s surname.</string>
+    <string name="librivox_your_books">Your LibriVox books</string>
+    <string name="librivox_on_phone">On this phone</string>
+    <string name="librivox_streams">Plays from the internet</string>
+    <string name="librivox_credit">Recordings by LibriVox volunteers (librivox.org), in the public domain in the United States; elsewhere, the book itself may still be under copyright. The audio comes from the Internet Archive.</string>
+    <string name="librivox_cd_take_off">Take off this phone</string>
+    <string name="librivox_cd_remove">Remove from the library</string>
+    <string name="librivox_take_off_title">Take \"%1$s\" off this phone? It will play from the internet again, from the same place.</string>
+    <string name="librivox_take_off_action">Take off</string>
+    <string name="librivox_remove_title">Remove \"%1$s\" from the library? Your place and bookmarks in it go too.</string>
+    <string name="librivox_remove_action">Remove</string>
+    <string name="search_from_librivox">From LibriVox</string>
+    <string name="librivox_in_library">In your library</string>
+    <string name="librivox_searching">Searching…</string>
+    <string name="librivox_found_none">Nothing found. LibriVox matches the start of a title, or an author\'s surname.</string>
+    <string name="librivox_adding">Adding \"%1$s\"…</string>
+    <string name="librivox_unreachable">LibriVox could not be reached.</string>
+    <string name="librivox_answered">LibriVox answered %1$d.</string>
+    <string name="librivox_unreadable">LibriVox sent something this app could not read.</string>
+    <string name="librivox_book_empty">LibriVox has no recordings listed for that book.</string>
+    <string name="library_download_failed_short">Download failed</string>
 </resources>

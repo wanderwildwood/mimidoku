@@ -127,6 +127,12 @@ class Preferences private constructor(context: Context) {
     var keepOnCard: Boolean by flag("keepOnCard", false)
 
     /**
+     * LibriVox in Search, and its books in the library. Off until the reader turns it on: it is
+     * the one part of the app that goes on the internet without being given a server to go to.
+     */
+    var libriVox: Boolean by flag("libriVox", false)
+
+    /**
      * Books whose last download failed. The message saying so is gone in seconds and the reader may
      * not have been looking; the shelf goes on saying it until the book is asked for again.
      */
