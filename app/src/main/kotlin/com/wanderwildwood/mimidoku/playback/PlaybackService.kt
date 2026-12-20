@@ -181,6 +181,7 @@ class PlaybackService : MediaSessionService() {
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED) keeper.loaded()
+                exoPlayer.setWakeMode(wakeModeFor(mediaItem?.localConfiguration?.uri?.scheme))
             }
 
             // Play, pause, a seek, the next file, a stop: Glance's line is worked out again,
@@ -385,6 +386,18 @@ class PlaybackService : MediaSessionService() {
 
     companion object {
         private const val TAG = "PlaybackService"
+
+        /**
+         * A file on the phone needs only the processor kept awake. A chapter played from the
+         * internet (a LibriVox book not yet downloaded) also needs the wifi: with the screen off a
+         * while, the phone may let it doze, and the book stops where the buffer runs out. The
+         * wifi is held only while such a chapter plays.
+         */
+        internal fun wakeModeFor(scheme: String?): Int =
+            when (scheme?.lowercase()) {
+                "http", "https" -> C.WAKE_MODE_NETWORK
+                else -> C.WAKE_MODE_LOCAL
+            }
 
         /**
          * The session while the service is alive, for the lock-screen controls, which run in
