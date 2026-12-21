@@ -60,6 +60,9 @@ class SleepTimer(
     private var followedChapter: String? = null
     private var followedPosition = 0L
 
+    /** The soft bell rung when the clock goes back to full, so a reader in the dark knows it did. */
+    private val chime = Chime(appContext)
+
     init {
         listenForShakes()
         schedule()
@@ -90,7 +93,36 @@ class SleepTimer(
         schedule()
     }
 
+    /**
+     * A headset's play/pause button, pressed while the book is fading out.
+     *
+     * Then it means "I am still awake", not "pause": the reader is somewhere else in the house or
+     * already lying down, the phone out of reach, and the fade is the only sign the timer is about
+     * to stop (asked on the forum, 20 Dec 2026). Returns whether it was taken that way; outside the
+     * fade the button pauses as it always has.
+     */
+    fun headsetPressed(): Boolean {
+        if (!armed || !player.isPlaying || remainingMs > WIND_DOWN_MS) return false
+        restart()
+        return true
+    }
+
+    /**
+     * Where to start again, when play is pressed after the timer stopped the book.
+     *
+     * The last minute was a fade that the reader most likely slept through, so the book goes back
+     * to where it began rather than on from the silence, the same place the automatic bookmark
+     * keeps. Only once, and only when the book is still where the timer left it: a reader who has
+     * gone somewhere else since meant to.
+     */
+    fun resumeFrom(chapterUri: String?, positionMs: Long): Long? {
+        val stop = StoppedAt.parse(preferences.sleepStoppedAt) ?: return null
+        preferences.sleepStoppedAt = ""
+        return stop.resumeFrom(chapterUri, positionMs)
+    }
+
     fun release() {
+        chime.release()
         handler.removeCallbacks(tick)
         shakes?.stop()
         shakes = null
@@ -138,6 +170,7 @@ class SleepTimer(
         val at = if (followedChapter != null) followedPosition else player.currentPosition
 
         player.pause()
+        if (chapter != null) preferences.sleepStoppedAt = StoppedAt(chapter, player.currentPosition, at).encode()
         restoreVolume()
 
         // Still armed: the clock is what ran out, not the reader's mind about wanting one. It goes
@@ -157,9 +190,15 @@ class SleepTimer(
      */
     private fun onShake() {
         if (!armed) return
+        restart()
+    }
+
+    /** The clock back to full and the sound back up, by a shake or a headset button. */
+    private fun restart() {
         remainingMs = fullMs()
         followedChapter = null
         restoreVolume()
+        if (preferences.sleepChime) chime.ring()
         say(appContext.getString(R.string.sleep_timer_restarted))
         onChanged()
     }
@@ -192,6 +231,37 @@ class SleepTimer(
     }
 
     private fun fullMs(): Long = preferences.sleepMinutes * 60_000L
+
+    /**
+     * Where the timer stopped the book: the chapter, the place it paused, and the place the fade
+     * began. Kept as one line in the preferences, so it survives the service being let go in the
+     * night, which a book paused for hours usually is.
+     */
+    data class StoppedAt(val chapterUri: String, val pausedMs: Long, val fadeFromMs: Long) {
+        fun encode(): String = "$pausedMs $fadeFromMs $chapterUri"
+
+        /**
+         * [fadeFromMs], if the book is still where it stopped. The screen's own small rewind on
+         * play, or a press of back, moves it a little; anything past [STILL_THERE_MS] is the
+         * reader having gone somewhere on purpose.
+         */
+        fun resumeFrom(chapter: String?, positionMs: Long): Long? =
+            fadeFromMs.takeIf {
+                chapter == chapterUri && kotlin.math.abs(positionMs - pausedMs) <= STILL_THERE_MS && fadeFromMs < positionMs
+            }
+
+        companion object {
+            const val STILL_THERE_MS = 60_000L
+
+            fun parse(line: String): StoppedAt? {
+                val parts = line.split(' ', limit = 3)
+                if (parts.size != 3 || parts[2].isEmpty()) return null
+                val paused = parts[0].toLongOrNull() ?: return null
+                val fade = parts[1].toLongOrNull() ?: return null
+                return StoppedAt(parts[2], paused, fade)
+            }
+        }
+    }
 
     private companion object {
 

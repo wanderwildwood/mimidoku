@@ -127,7 +127,7 @@
     <string name="sleep_timer_on">Sleep timer on</string>
     <string name="sleep_timer_off">Sleep timer off</string>
     <string name="sleep_timer_ended">Sleep timer ended</string>
-    <!-- A shake put the timer back to full -->
+    <!-- A shake or a headset button put the timer back to full -->
     <string name="sleep_timer_restarted">Sleep timer restarted</string>
 
     <!-- ============================================================ -->
@@ -140,6 +140,11 @@
     <!-- The row after one press on its menu: a second press removes it -->
     <string name="bookmarks_remove_confirm">Remove this mark — tap again</string>
     <string name="bookmarks_cd_remove">Remove this mark</string>
+    <string name="bookmarks_cd_more">Name or remove this mark</string>
+    <string name="bookmarks_name">Name</string>
+    <string name="bookmarks_name_hint">Where the storm begins</string>
+    <string name="bookmarks_save">Save</string>
+    <string name="bookmarks_named_line">%1$s · %2$s</string>
     <!-- A bookmark the sleep timer made, not the reader -->
     <string name="bookmarks_cd_automatic">Marked automatically</string>
 
@@ -166,6 +171,8 @@
     <string name="settings_sleep_duration">Sleep timer duration</string>
     <!-- How hard the phone has to be shaken to restart the sleep timer -->
     <string name="settings_shake">Shake sensitivity</string>
+    <!-- A soft bell when a shake or a headset button restarts the sleep timer -->
+    <string name="settings_sleep_chime">Chime when the timer restarts</string>
     <string name="settings_auto_sleep">Automatic sleep timer</string>
     <!-- The start and end of the nightly hours the sleep timer turns itself on in -->
     <string name="settings_starts_at">Starts at</string>

@@ -135,6 +135,13 @@ data class BookmarkEntity(
     val positionMs: Long,
     val createdAt: Long,
     val automatic: Boolean,
+    /**
+     * The reader's own name for the place, or empty for one never named. A list of bare times is
+     * no help in a book of sixty-six parts, such as an audio Bible, where a mark is worth calling
+     * "Psalm 23" (asked on the forum, 20 Dec 2026).
+     */
+    @ColumnInfo(defaultValue = "")
+    val label: String = "",
 )
 
 /**
@@ -409,6 +416,9 @@ interface LibraryDao {
     @Query("DELETE FROM bookmarks WHERE id = :id")
     suspend fun deleteBookmark(id: Long)
 
+    @Query("UPDATE bookmarks SET label = :label WHERE id = :id")
+    suspend fun renameBookmark(id: Long, label: String)
+
     @Query("DELETE FROM bookmarks WHERE bookUri NOT IN (SELECT uri FROM books)")
     suspend fun deleteOrphanedBookmarks()
 
@@ -444,7 +454,7 @@ interface LibraryDao {
         places.forEach { rememberPosition(it.bookUri, it.chapterUri, it.positionMs, it.lastPlayedAt) }
         bookmarks.forEach { (bookUri, marks) ->
             deleteBookmarksOf(bookUri)
-            addBookmarks(marks.map { BookmarkEntity(bookUri = bookUri, chapterUri = it.chapterUri, positionMs = it.positionMs, createdAt = it.createdAt, automatic = it.automatic) })
+            addBookmarks(marks.map { BookmarkEntity(bookUri = bookUri, chapterUri = it.chapterUri, positionMs = it.positionMs, createdAt = it.createdAt, automatic = it.automatic, label = it.label) })
         }
     }
 
@@ -544,7 +554,7 @@ interface LibraryDao {
 
 @Database(
     entities = [BookEntity::class, ChapterEntity::class, BookmarkEntity::class, MarkEntity::class],
-    version = 9,
+    version = 10,
     exportSchema = false,
 )
 abstract class LibraryDatabase : RoomDatabase() {
@@ -571,6 +581,13 @@ abstract class LibraryDatabase : RoomDatabase() {
             }
         }
 
+        /** Gives a bookmark a name of its own. Every bookmark already there starts unnamed. */
+        private val MIGRATION_9_10 = object : Migration(9, 10) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE bookmarks ADD COLUMN label TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun get(context: Context): LibraryDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -578,7 +595,7 @@ abstract class LibraryDatabase : RoomDatabase() {
                     LibraryDatabase::class.java,
                     "library.db",
                 )
-                    .addMigrations(MIGRATION_8_9)
+                    .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
                     // Still here, and only reachable from a version older than 8. A reader
                     // upgrading from the version before this one takes the migration above and
                     // keeps everything; nobody is left without a path.

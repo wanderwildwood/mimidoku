@@ -19,6 +19,8 @@ import androidx.compose.material3.MaterialTheme
 import com.mudita.mmd.components.text.TextMMD
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,6 +40,8 @@ data class BookmarkRow(
     /** Where it points, as a clock. */
     val position: String,
     val automatic: Boolean,
+    /** The reader's name for it, or empty. A named mark shows its name where the time was. */
+    val label: String = "",
 )
 
 /**
@@ -52,8 +56,18 @@ fun BookmarksScreen(
     onClose: () -> Unit,
     onGoTo: (BookmarkRow) -> Unit,
     onDelete: (BookmarkRow) -> Unit,
+    onRename: (BookmarkRow, String) -> Unit,
     onAdd: () -> Unit,
 ) {
+    var open by remember { mutableStateOf<Long?>(null) }
+    bookmarks.firstOrNull { it.id == open }?.let { bookmark ->
+        BookmarkDialog(
+            bookmark = bookmark,
+            onRename = { onRename(bookmark, it) },
+            onDelete = { onDelete(bookmark) },
+            onDismiss = { open = null },
+        )
+    }
     Box(modifier = Modifier.fillMaxSize().background(Color.White)) {
         Column(modifier = Modifier.fillMaxSize()) {
             ScreenTopBar(title = stringResource(R.string.bookmarks_title), onClose = onClose)
@@ -68,7 +82,7 @@ fun BookmarksScreen(
                         BookmarkLine(
                             bookmark = bookmark,
                             onClick = { onGoTo(bookmark) },
-                            onDelete = { onDelete(bookmark) },
+                            onMore = { open = bookmark.id },
                         )
                         DottedRule()
                     }
@@ -98,23 +112,19 @@ fun BookmarksScreen(
 }
 
 @Composable
-private fun BookmarkLine(bookmark: BookmarkRow, onClick: () -> Unit, onDelete: () -> Unit) {
-    // The row asks, rather than a dialog: one repaint instead of two, and the question is put
-    // in the place the answer belongs. It stays armed until the next other touch, Back or
-    // leaving, so nothing is left live for whoever picks the phone up next.
-    var armed by rememberArmedFlag()
-
+private fun BookmarkLine(bookmark: BookmarkRow, onClick: () -> Unit, onMore: () -> Unit) {
+    val named = bookmark.label.isNotEmpty()
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = { if (armed) armed = false else onClick() })
+            .clickable(onClick = onClick)
             .padding(start = 16.dp, end = 27.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(modifier = Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextMMD(
-                    text = if (armed) stringResource(R.string.bookmarks_remove_confirm) else bookmark.when_,
+                    text = if (named) bookmark.label else bookmark.when_,
                     style = MaterialTheme.typography.bodyLarge,
                     lineHeight = 24.sp,
                     color = Color.Black,
@@ -133,15 +143,24 @@ private fun BookmarkLine(bookmark: BookmarkRow, onClick: () -> Unit, onDelete: (
                     )
                 }
             }
-            TextMMD(text = bookmark.position, style = MaterialTheme.typography.bodyMedium, lineHeight = 22.sp, color = Color.Black)
+            // A named mark keeps its time beneath, beside where it points: the name says what is
+            // there, the time says which night it was.
+            TextMMD(
+                text = if (named) stringResource(R.string.bookmarks_named_line, bookmark.position, bookmark.when_) else bookmark.position,
+                style = MaterialTheme.typography.bodyMedium,
+                lineHeight = 22.sp,
+                color = Color.Black,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
         Box(
-            modifier = Modifier.size(48.dp).clickable { if (armed) onDelete() else armed = true },
+            modifier = Modifier.size(48.dp).clickable(onClick = onMore),
             contentAlignment = Alignment.Center,
         ) {
             Icon(
                 imageVector = Icons.More,
-                contentDescription = stringResource(if (armed) R.string.bookmarks_remove_confirm else R.string.bookmarks_cd_remove),
+                contentDescription = stringResource(R.string.bookmarks_cd_more),
                 tint = Color.Black,
                 modifier = Modifier.size(24.dp),
             )

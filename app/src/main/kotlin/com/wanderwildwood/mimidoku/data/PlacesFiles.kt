@@ -72,7 +72,7 @@ object PlacesFiles {
                     lastPlayedAt = b.lastPlayedAt,
                     bookmarks = marksOf[b.uri].orEmpty().mapNotNull { m ->
                         val c = chapterOf[m.chapterUri] ?: return@mapNotNull null
-                        PlacesBackup.SavedBookmark(c.uri, c.sortIndex, c.name, m.positionMs.coerceAtLeast(0), m.createdAt, m.automatic)
+                        PlacesBackup.SavedBookmark(c.uri, c.sortIndex, c.name, m.positionMs.coerceAtLeast(0), m.createdAt, m.automatic, m.label)
                     },
                 )
             }

@@ -26,7 +26,7 @@ class PlacesBackupTest {
             positionMs = 754_000,
             lastPlayedAt = 1_760_000_000_000,
             bookmarks = listOf(
-                SavedBookmark(tree + "Lighthouse%2F01.mp3", 0, "01", 12_000, 1_759_000_000_000, false),
+                SavedBookmark(tree + "Lighthouse%2F01.mp3", 0, "01", 12_000, 1_759_000_000_000, false, "Where the storm begins"),
                 SavedBookmark(tree + "Lighthouse%2F03.mp3", 2, "03", 700_000, 1_760_000_000_000, true),
             ),
         ),
@@ -50,6 +50,16 @@ class PlacesBackupTest {
     fun writtenFileReadsBackTheSame() {
         val text = PlacesBackup.write(saved, Instant.parse("2026-11-03T12:00:00Z"))
         assertEquals(saved.sortedBy { it.uri }, PlacesBackup.read(text))
+    }
+
+    @Test
+    fun anUnnamedBookmarkIsWrittenAsBeforeNames() {
+        val text = PlacesBackup.write(saved)
+        // One name in the fixture, so one label in the file: an unnamed mark writes no field.
+        assertEquals(1, Regex("\"label\"").findAll(text).count())
+        val older = text.replace(",\n          \"label\": \"Where the storm begins\"", "")
+        assertEquals(0, Regex("\"label\"").findAll(older).count())
+        assertEquals("", PlacesBackup.read(older).first { it.uri.endsWith("Lighthouse") }.bookmarks.first().label)
     }
 
     @Test

@@ -1381,6 +1381,7 @@ private fun Mimidoku(
                                     ),
                                     position = it.positionMs.asClock(),
                                     automatic = it.automatic,
+                                    label = it.label,
                                 )
                             },
                             onClose = { screen = Screen.Player },
@@ -1391,6 +1392,7 @@ private fun Mimidoku(
                                 screen = Screen.Player
                             },
                             onDelete = { row -> scope.launch { library.deleteBookmark(row.id) } },
+                            onRename = { row, name -> scope.launch { library.renameBookmark(row.id, name) } },
                             onAdd = {
                                 val chapter = chapterUri
                                 if (chapter != null) {
@@ -1845,6 +1847,14 @@ private fun Mimidoku(
                             add(SettingRow("shake", stringResource(R.string.settings_shake), stringResource(preferences.shake.labelRes)))
                             add(
                                 SettingRow(
+                                    key = "chime",
+                                    title = stringResource(R.string.settings_sleep_chime),
+                                    value = null,
+                                    toggle = preferences.sleepChime,
+                                ),
+                            )
+                            add(
+                                SettingRow(
                                     key = "dark",
                                     title = stringResource(R.string.settings_dark),
                                     value = null,
@@ -1939,6 +1949,7 @@ private fun Mimidoku(
                                 // A switch is its own dialog: there is one other value and no question
                                 // worth asking about it.
                                 "autosleep" -> preferences.autoSleep = !preferences.autoSleep
+                                "chime" -> preferences.sleepChime = !preferences.sleepChime
                                 "keepon" -> preferences.keepOnCard = !preferences.keepOnCard
                                 "glance" -> {
                                     preferences.readingOnLockScreen = !preferences.readingOnLockScreen

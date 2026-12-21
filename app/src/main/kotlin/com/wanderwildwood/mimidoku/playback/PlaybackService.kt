@@ -3,7 +3,10 @@ package com.wanderwildwood.mimidoku.playback
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import android.media.audiofx.LoudnessEnhancer
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
@@ -219,9 +222,34 @@ class PlaybackService : MediaSessionService() {
         }
         override fun seekToPrevious() = back()
         override fun seekToPreviousMediaItem() = back()
+
+        // Play after the sleep timer stopped the book starts again where the fade began, from
+        // the screen, the lock screen or a headset alike: see SleepTimer.resumeFrom.
+        override fun play() {
+            if (!isPlaying) {
+                sleep?.resumeFrom(currentMediaItem?.mediaId, currentPosition)?.let { seekTo(it) }
+            }
+            super.play()
+        }
     }
 
     private inner class Commands : MediaSession.Callback {
+
+        /**
+         * A headset's button while the book is fading out resets the sleep timer instead of
+         * pausing (asked on the forum, 20 Dec 2026). Every other press, and this one at any other
+         * time, goes on to Media3 as before.
+         */
+        override fun onMediaButtonEvent(
+            session: MediaSession,
+            controllerInfo: MediaSession.ControllerInfo,
+            intent: Intent,
+        ): Boolean {
+            val key = keyEventOf(intent) ?: return false
+            if (key.action != KeyEvent.ACTION_DOWN || key.repeatCount != 0) return false
+            if (key.keyCode !in HEADSET_PAUSE_KEYS) return false
+            return sleep?.headsetPressed() == true
+        }
 
         override fun onConnect(
             session: MediaSession,
@@ -274,6 +302,11 @@ class PlaybackService : MediaSessionService() {
      * in the same half-second loop it reads the position, so a screen that has just been opened
      * onto a book that has been playing for an hour shows the right clock immediately.
      */
+    @Suppress("DEPRECATION")
+    private fun keyEventOf(intent: Intent): KeyEvent? =
+        if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+        else intent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+
     private fun publishSleep() {
         val timer = sleep ?: return
         session?.setSessionExtras(
@@ -410,6 +443,13 @@ class PlaybackService : MediaSessionService() {
         const val SKIP_SILENCE = "com.wanderwildwood.mimidoku.SKIP_SILENCE"
         const val VOLUME_BOOST = "com.wanderwildwood.mimidoku.VOLUME_BOOST"
         const val SLEEP_TIMER = "com.wanderwildwood.mimidoku.SLEEP_TIMER"
+
+        /** What a headset sends for its one button: play/pause, pause, or the old hook key. */
+        private val HEADSET_PAUSE_KEYS = setOf(
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
+            KeyEvent.KEYCODE_MEDIA_PAUSE,
+            KeyEvent.KEYCODE_HEADSETHOOK,
+        )
         const val ON = "on"
 
         /** What the session says about the sleep timer, for the screen to read. */

@@ -57,6 +57,12 @@ class Preferences private constructor(context: Context) {
      */
     var sleepArmed: Boolean by flag("sleepArmed", false)
 
+    /** A soft bell when a shake or a headset button sets the sleep timer back to full. */
+    var sleepChime: Boolean by flag("sleepChime", true)
+
+    /** Where the sleep timer last stopped the book, for [SleepTimer.resumeFrom]; empty for nowhere. */
+    var sleepStoppedAt: String by text("sleepStoppedAt", "")
+
     /**
      * Whether the book being read is handed to Glance for its lock-screen panel. Off unless
      * turned on: the app draws its own strip on the lock screen, and the two would say it twice.

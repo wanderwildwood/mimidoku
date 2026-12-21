@@ -114,6 +114,9 @@ class LibraryRepository(private val context: Context) {
 
     suspend fun deleteBookmark(id: Long) = dao.deleteBookmark(id)
 
+    /** A blank name takes the name away, and the list shows the time again. */
+    suspend fun renameBookmark(id: Long, label: String) = dao.renameBookmark(id, label.trim())
+
     suspend fun book(uri: String): BookEntity? = dao.book(uri)
 
     suspend fun bookOfChapter(chapterUri: String): BookEntity? = dao.bookOfChapter(chapterUri)

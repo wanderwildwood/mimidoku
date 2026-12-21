@@ -32,6 +32,8 @@ object PlacesBackup {
         val positionMs: Long,
         val createdAt: Long,
         val automatic: Boolean,
+        /** Empty for a bookmark never named, and for every bookmark in a file older than names. */
+        val label: String = "",
     )
 
     data class SavedBook(
@@ -52,7 +54,7 @@ object PlacesBackup {
     data class LibraryChapter(val uri: String, val index: Int, val name: String)
 
     data class Place(val bookUri: String, val chapterUri: String, val positionMs: Long, val lastPlayedAt: Long)
-    data class Mark(val bookUri: String, val chapterUri: String, val positionMs: Long, val createdAt: Long, val automatic: Boolean)
+    data class Mark(val bookUri: String, val chapterUri: String, val positionMs: Long, val createdAt: Long, val automatic: Boolean, val label: String = "")
 
     /** What a restore will write: the places, the bookmarks per book (which replace that book's), and what had no book here. */
     data class Plan(val places: List<Place>, val bookmarks: Map<String, List<Mark>>, val notFound: Int) {
@@ -86,6 +88,9 @@ object PlacesBackup {
                         put("position_ms", m.positionMs)
                         put("created", m.createdAt)
                         put("automatic", m.automatic)
+                        // Left out when there is none, so a file with no names is the file an
+                        // older version wrote and an older version reads it unchanged.
+                        if (m.label.isNotEmpty()) put("label", m.label)
                     })
                 })
             })
@@ -127,6 +132,7 @@ object PlacesBackup {
                             positionMs = m.getLong("position_ms").also { require(it >= 0) },
                             createdAt = m.getLong("created"),
                             automatic = m.getBoolean("automatic"),
+                            label = m.optString("label", ""),
                         )
                     },
                 )
@@ -171,7 +177,7 @@ object PlacesBackup {
             }
             val marks = s.bookmarks.mapNotNull { m ->
                 chapterIn(book, m.chapterUri, m.chapterName, m.chapterIndex)?.let {
-                    Mark(book.uri, it, m.positionMs, m.createdAt, m.automatic)
+                    Mark(book.uri, it, m.positionMs, m.createdAt, m.automatic, m.label)
                 }
             }
             if (marks.isNotEmpty()) bookmarks[book.uri] = marks
