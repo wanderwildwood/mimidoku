@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import com.wanderwildwood.mimidoku.R
 import androidx.compose.ui.unit.dp
 
@@ -144,13 +145,13 @@ private fun ShelfRow(
     onClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth().height(63.dp),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 63.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight()
+                .heightIn(min = 63.dp)
                 .clickable(onClick = onClick)
                 .padding(start = 32.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -166,7 +167,8 @@ private fun ShelfRow(
                 text = row.title,
                 style = MaterialTheme.typography.titleLarge,
                 color = Color.Black,
-                maxLines = 1,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
