@@ -7,6 +7,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.wanderwildwood.mimidoku.lockscreen.LockScreenControls
+import com.wanderwildwood.mimidoku.lockscreen.LockScreenService
 import com.wanderwildwood.mimidoku.lockscreen.SystemLockPlayer
 import android.content.ComponentName
 import android.content.res.Resources
@@ -168,6 +169,7 @@ class MainActivity : ComponentActivity() {
         // Only a fresh start: a screen rebuilt after Android reclaimed it is handed the same
         // intent again, and the book was opened the first time.
         if (savedInstanceState == null) takeOpenedFile(intent)
+        LockScreenService.matchPhone(this)
         setContent {
             // A steady cursor: a blinking one is a repaint twice a second on an e-ink panel
             // for as long as a field has focus.

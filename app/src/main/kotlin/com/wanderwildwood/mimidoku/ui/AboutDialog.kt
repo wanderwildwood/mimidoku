@@ -1,9 +1,11 @@
 package com.wanderwildwood.mimidoku.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.wanderwildwood.mimidoku.R
+import com.wanderwildwood.mimidoku.lockscreen.LockScreenService
 
 /**
  * This app's About: only the words and the address. The dialog, its drawers, its one Close button,
@@ -12,11 +14,19 @@ import com.wanderwildwood.mimidoku.R
 @Composable
 fun AboutDialog(version: String, onDismiss: () -> Unit) {
     val context = LocalContext.current
+    // Told only where the controls can show, or are switched on.
+    val lockScreenControls = remember { LockScreenService.offered(context) }
     val data = AboutData(
         title = stringResource(R.string.about_version, version),
         sections = listOf(
             AboutSection(null, stringResource(R.string.about_what)),
-            AboutSection(stringResource(R.string.about_privacy_heading), stringResource(R.string.about_privacy)),
+            AboutSection(
+                stringResource(R.string.about_privacy_heading),
+                listOfNotNull(
+                    stringResource(R.string.about_privacy),
+                    if (lockScreenControls) stringResource(R.string.about_privacy_lockscreen) else null,
+                ).joinToString("\n\n"),
+            ),
             AboutSection(stringResource(R.string.privacy_who_title), stringResource(R.string.privacy_who)),
             AboutSection(stringResource(R.string.privacy_contact_title), stringResource(R.string.privacy_contact)),
             AboutSection(stringResource(R.string.privacy_rights_title), stringResource(R.string.privacy_rights)),

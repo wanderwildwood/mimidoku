@@ -168,7 +168,7 @@ for only when another app hands over a book by its path.
 ## One optional service
 
 **Lock-screen controls** are an accessibility service, off until you turn them on in Android's
-Accessibility settings (Settings → Lock-screen controls goes there). The Kompakt's own lock-screen
+Accessibility settings (Settings → Lock-screen controls goes there). On MuditaOS 1.x the Kompakt's own lock-screen
 music widget is wired to Mudita's player and shows nothing else, and only an accessibility service
 may draw above the lock screen, so that is what this has to be. It draws Audio Reader's controls
 at the foot of the lock screen while a book plays, listens only to the system lock screen, and
@@ -176,7 +176,9 @@ reads one thing there: whether the PIN field is showing, so the controls can mak
 that they also make way for a call or an alarm, it checks two more things: whether another app's
 window, such as the call screen or an alarm, is up over the lock screen (only that such a window
 is there, not what is in it), and whether a call is ringing or in progress. It reads no text from
-any app, and nothing it sees leaves the phone.
+any app, and nothing it sees leaves the phone. Where the phone's own lock screen shows a player for
+every app (MuditaOS 2.0, KompaktOS and other Androids), these controls never show, and neither the
+row nor the service is offered unless it is already on.
 
 <!-- shared-about privacy section -->
 ## Who we are

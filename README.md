@@ -63,7 +63,7 @@ shelves, which are the folders you granted. Other audio is left to a music playe
 With [Glance](https://github.com/wanderwildwood/hitome) installed, and Settings → **Show the book
 being read in Glance** turned on, the book being read or paused shows on its lock-screen panel -- "The Willow Road · Chapter 2", or the time left in a book with
 no chapters -- and nothing once playback stops. It is off to begin with, since the app's own strip on the
-lock screen already shows the book.
+lock screen, or the phone's own player, already shows the book.
 
 With [Shelf](https://github.com/wanderwildwood/shoka) installed, a book's page there shows
 **Listen** when this library has a recording of it, matched by title and author, and opens it
