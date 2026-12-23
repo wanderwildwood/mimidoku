@@ -6,9 +6,9 @@ import android.media.SoundPool
 import com.wanderwildwood.mimidoku.R
 
 /**
- * One soft bell, rung when the sleep timer goes back to full.
+ * One soft chime, rung when the sleep timer goes back to full from inside its fade.
  *
- * The book's own volume comes back at the same moment, but at the end of a fade it is coming back
+ * The book's own volume comes back at the same moment, but late in a fade it is coming back
  * from nothing, and in the dark there is no other way to know the press or the shake was taken.
  * It plays as media, so it is heard where the book is heard: in the earphones if the book is.
  * Quiet on purpose; the reader is trying to fall asleep.

@@ -171,7 +171,7 @@
     <string name="settings_sleep_duration">Sleep timer duration</string>
     <!-- How hard the phone has to be shaken to restart the sleep timer -->
     <string name="settings_shake">Shake sensitivity</string>
-    <!-- A soft bell when a shake or a headset button restarts the sleep timer -->
+    <!-- A soft chime when a shake or a headset button restarts the sleep timer while the book is fading out -->
     <string name="settings_sleep_chime">Chime when the timer restarts</string>
     <string name="settings_auto_sleep">Automatic sleep timer</string>
     <!-- The start and end of the nightly hours the sleep timer turns itself on in -->

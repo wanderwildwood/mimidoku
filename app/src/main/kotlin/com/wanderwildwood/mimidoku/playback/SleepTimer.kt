@@ -60,7 +60,7 @@ class SleepTimer(
     private var followedChapter: String? = null
     private var followedPosition = 0L
 
-    /** The soft bell rung when the clock goes back to full, so a reader in the dark knows it did. */
+    /** The soft chime rung when a fade is called off, so a reader in the dark knows it was. */
     private val chime = Chime(appContext)
 
     init {
@@ -102,7 +102,7 @@ class SleepTimer(
      * fade the button pauses as it always has.
      */
     fun headsetPressed(): Boolean {
-        if (!armed || !player.isPlaying || remainingMs > WIND_DOWN_MS) return false
+        if (!armed || !player.isPlaying || !isFading(remainingMs)) return false
         restart()
         return true
     }
@@ -195,10 +195,13 @@ class SleepTimer(
 
     /** The clock back to full and the sound back up, by a shake or a headset button. */
     private fun restart() {
+        // Rung only when the book had begun to fade. Before that nothing was going quiet, and a
+        // phone turned over in bed counts as a shake: it would ring at someone falling asleep.
+        val wasFading = isFading(remainingMs)
         remainingMs = fullMs()
         followedChapter = null
         restoreVolume()
-        if (preferences.sleepChime) chime.ring()
+        if (wasFading && preferences.sleepChime) chime.ring()
         say(appContext.getString(R.string.sleep_timer_restarted))
         onChanged()
     }
@@ -263,10 +266,13 @@ class SleepTimer(
         }
     }
 
-    private companion object {
+    internal companion object {
 
         /** The tail of the timer, spent fading out. Shorter than the shortest timer offered. */
         const val WIND_DOWN_MS = 60_000L
+
+        /** Whether the book is already going quiet with [remaining] left. */
+        fun isFading(remaining: Long): Boolean = remaining < WIND_DOWN_MS
 
         /**
          * How loud the book should be with [remaining] left, full volume being 1.
