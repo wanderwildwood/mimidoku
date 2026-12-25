@@ -5,6 +5,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -47,6 +48,7 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -372,15 +374,29 @@ private fun RowScope.Tool(
                 modifier = Modifier.size(24.dp),
             )
         }
-        TextMMD(
-            text = label,
-            style = MaterialTheme.typography.labelSmall,
-            lineHeight = 20.sp,
-            color = Color.Black,
-            maxLines = 1,
-            softWrap = false,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
+        // A word wider than its button (Unlock, at a large text size or in a wide font) is written
+        // smaller: it was cut at the edge.
+        BoxWithConstraints(modifier = Modifier.padding(bottom = 4.dp)) {
+            val style = MaterialTheme.typography.labelSmall
+            val measurer = rememberTextMeasurer()
+            val wide = measurer.measure(label, style, maxLines = 1, softWrap = false).size.width
+            val room = constraints.maxWidth - with(LocalDensity.current) { 2.dp.roundToPx() }
+            val fitted = if (wide <= room) style else with(LocalDensity.current) {
+                val part = room.toFloat() / wide
+                style.copy(
+                    fontSize = (style.fontSize.toPx() * part).toSp(),
+                    letterSpacing = if (style.letterSpacing.isSp) (style.letterSpacing.toPx() * part).toSp() else style.letterSpacing,
+                )
+            }
+            TextMMD(
+                text = label,
+                style = fitted,
+                lineHeight = 20.sp,
+                color = Color.Black,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
