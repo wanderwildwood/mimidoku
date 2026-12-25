@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
@@ -121,7 +122,9 @@ fun PlayerScreen(
 ) {
   var moreOpen by rememberSaveable { mutableStateOf(false) }
   Box(modifier = Modifier.fillMaxSize()) {
-    Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
+    // The other screens leave room for the status bar through their top bar. This one has none, so
+    // it does it itself. On Android 12 the system has already done it and this adds nothing.
+    Column(modifier = Modifier.fillMaxSize().background(Color.White).statusBarsPadding()) {
         val locked = playback.locked
         // Six buttons, each a 48 dp target with its word under it. The two switches that are
         // changed rarely (volume boost, skip silence) sit behind More, where they can say whether
