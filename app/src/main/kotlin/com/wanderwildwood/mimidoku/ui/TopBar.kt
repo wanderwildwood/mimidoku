@@ -19,7 +19,6 @@ import com.wanderwildwood.mimidoku.R
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.mudita.mmd.components.text.TextMMD
-import com.mudita.mmd.components.top_app_bar.TopAppBarMMD
 
 /**
  * The bar at the top of every screen: what you are looking at, and the way out of it.
