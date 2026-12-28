@@ -1893,7 +1893,7 @@ private fun Mimidoku(
                                     toggle = preferences.sleepChime,
                                 ),
                             )
-                            add(
+                            if (DarkMode.ownSwitch(context)) add(
                                 SettingRow(
                                     key = "dark",
                                     title = stringResource(R.string.settings_dark),
