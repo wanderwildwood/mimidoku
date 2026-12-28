@@ -160,6 +160,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The volume buttons set the sound this app plays, also while nothing is playing.
+        volumeControlStream = android.media.AudioManager.STREAM_MUSIC
         // Android 15 on draws every app targeting it edge to edge, and on a white bar left the
         // status icons white too, an empty gap: dark icons on the white bar there. Android 12
         // is left exactly as it was.
