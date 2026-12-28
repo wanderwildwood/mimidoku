@@ -82,6 +82,8 @@ data class PlaybackTools(
     val onSpeed: () -> Unit,
     val onSkipSilence: () -> Unit,
     val onBookmarks: () -> Unit,
+    /** Marks the place and opens a box to write or speak at it. */
+    val onNote: () -> Unit,
     val onLock: () -> Unit,
     /** The author's shelf; null for a book whose files never named one. */
     val onAuthor: (() -> Unit)? = null,
@@ -295,6 +297,7 @@ fun PlayerScreen(
         MoreDialog(
             volumeBoosted = playback.volumeBoosted,
             skipSilence = playback.skipSilence,
+            onNote = { moreOpen = false; tools.onNote() },
             onVolume = { moreOpen = false; tools.onVolume() },
             onSkipSilence = { moreOpen = false; tools.onSkipSilence() },
             onDismiss = { moreOpen = false },
@@ -312,11 +315,12 @@ fun PlayerScreen(
   }
 }
 
-/** The two switches that are set once and left: each row says what it is and whether it is on. */
+/** A note at this place, then the two switches that are set once and left, each saying whether it is on. */
 @Composable
 private fun MoreDialog(
     volumeBoosted: Boolean,
     skipSilence: Boolean,
+    onNote: () -> Unit,
     onVolume: () -> Unit,
     onSkipSilence: () -> Unit,
     onDismiss: () -> Unit,
@@ -324,6 +328,7 @@ private fun MoreDialog(
     EInkDialog(onDismiss = onDismiss) {
         DialogTitle(stringResource(R.string.player_more_title))
         Spacer(modifier = Modifier.height(8.dp))
+        MoreRow(stringResource(R.string.player_note_here), null, onNote)
         MoreRow(stringResource(R.string.player_cd_volume_boost), volumeBoosted, onVolume)
         MoreRow(stringResource(R.string.player_cd_skip_silence), skipSilence, onSkipSilence)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -333,12 +338,14 @@ private fun MoreDialog(
 }
 
 @Composable
-private fun MoreRow(name: String, on: Boolean, onClick: () -> Unit) {
+private fun MoreRow(name: String, on: Boolean?, onClick: () -> Unit) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         TextMMD(text = name, style = MaterialTheme.typography.bodyLarge, lineHeight = 24.sp, color = Color.Black, modifier = Modifier.weight(1f))
+        // Nothing to say at the end of a row that does something rather than being on or off.
+        if (on == null) return@Row
         Spacer(modifier = Modifier.width(16.dp))
         TextMMD(
             text = stringResource(if (on) R.string.player_state_on else R.string.player_state_off),

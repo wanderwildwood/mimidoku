@@ -1,6 +1,6 @@
 # 耳読 mimidoku — Audio Reader
 
-Audio Reader is an audiobook player for the Mudita Kompakt, written from scratch. Choose a folder and that is the library; chapters are read from the files' own marks, with bookmarks, a sleep timer, playback speed and your place kept in every book. It can also read the library of an Audiobookshelf server you run, or the audiobooks in a folder of your Nextcloud, and, if you turn it on, find and play LibriVox's free public-domain audiobooks. GPL-3.0-only.
+Audio Reader is an audiobook player for the Mudita Kompakt, written from scratch. Choose a folder and that is the library; chapters are read from the files' own marks, with bookmarks, notes that can be saved as Markdown, a sleep timer, playback speed and your place kept in every book. It can also read the library of an Audiobookshelf server you run, or the audiobooks in a folder of your Nextcloud, and, if you turn it on, find and play LibriVox's free public-domain audiobooks. GPL-3.0-only.
 
 *Mimidoku* is 耳読, "ear reading" — a Japanese coinage for taking in books by ear rather than by
 eye. It names what the reader is doing rather than the machine doing it.
@@ -55,6 +55,11 @@ sign-in.
 
 Sleep timer -- by hand, or on its own between two hours you set -- playback speed, chapter
 list, bookmarks, and a shake to keep the timer going.
+
+**More -> Note at this place** pauses the book, marks where you are and opens a box to write in, or
+to speak into with a keyboard that has a microphone. On a book's bookmarks page, **Save notes as
+Markdown** writes its marks and notes to one file you choose, by chapter and time, for Obsidian or
+any other notes app.
 
 An m4b opened from another app -- "Open with" in a file manager -- is read as a book of its own,
 with the chapters inside it. It opens paused, at the place you stopped if you opened it before. It stays off the

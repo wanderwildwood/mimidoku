@@ -100,7 +100,7 @@ class LibraryRepository(private val context: Context) {
 
     fun bookmarks(bookUri: String): Flow<List<BookmarkEntity>> = dao.bookmarks(bookUri)
 
-    suspend fun addBookmark(bookUri: String, chapterUri: String, positionMs: Long, automatic: Boolean) {
+    suspend fun addBookmark(bookUri: String, chapterUri: String, positionMs: Long, automatic: Boolean, note: String = "") {
         dao.addBookmark(
             BookmarkEntity(
                 bookUri = bookUri,
@@ -108,6 +108,7 @@ class LibraryRepository(private val context: Context) {
                 positionMs = positionMs,
                 createdAt = System.currentTimeMillis(),
                 automatic = automatic,
+                note = note,
             ),
         )
     }
@@ -116,6 +117,9 @@ class LibraryRepository(private val context: Context) {
 
     /** A blank name takes the name away, and the list shows the time again. */
     suspend fun renameBookmark(id: Long, label: String) = dao.renameBookmark(id, label.trim())
+
+    /** A blank note takes the note away; the mark stays. */
+    suspend fun noteBookmark(id: Long, note: String) = dao.noteBookmark(id, note.trim())
 
     suspend fun book(uri: String): BookEntity? = dao.book(uri)
 

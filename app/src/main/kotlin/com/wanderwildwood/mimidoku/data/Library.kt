@@ -142,6 +142,9 @@ data class BookmarkEntity(
      */
     @ColumnInfo(defaultValue = "")
     val label: String = "",
+    /** What the reader wrote or said at the place, as long as they like, or empty. */
+    @ColumnInfo(defaultValue = "")
+    val note: String = "",
 )
 
 /**
@@ -419,6 +422,9 @@ interface LibraryDao {
     @Query("UPDATE bookmarks SET label = :label WHERE id = :id")
     suspend fun renameBookmark(id: Long, label: String)
 
+    @Query("UPDATE bookmarks SET note = :note WHERE id = :id")
+    suspend fun noteBookmark(id: Long, note: String)
+
     @Query("DELETE FROM bookmarks WHERE bookUri NOT IN (SELECT uri FROM books)")
     suspend fun deleteOrphanedBookmarks()
 
@@ -454,7 +460,7 @@ interface LibraryDao {
         places.forEach { rememberPosition(it.bookUri, it.chapterUri, it.positionMs, it.lastPlayedAt) }
         bookmarks.forEach { (bookUri, marks) ->
             deleteBookmarksOf(bookUri)
-            addBookmarks(marks.map { BookmarkEntity(bookUri = bookUri, chapterUri = it.chapterUri, positionMs = it.positionMs, createdAt = it.createdAt, automatic = it.automatic, label = it.label) })
+            addBookmarks(marks.map { BookmarkEntity(bookUri = bookUri, chapterUri = it.chapterUri, positionMs = it.positionMs, createdAt = it.createdAt, automatic = it.automatic, label = it.label, note = it.note) })
         }
     }
 
@@ -554,7 +560,7 @@ interface LibraryDao {
 
 @Database(
     entities = [BookEntity::class, ChapterEntity::class, BookmarkEntity::class, MarkEntity::class],
-    version = 10,
+    version = 11,
     exportSchema = false,
 )
 abstract class LibraryDatabase : RoomDatabase() {
@@ -588,6 +594,13 @@ abstract class LibraryDatabase : RoomDatabase() {
             }
         }
 
+        /** Gives a bookmark room for a note. Every bookmark already there starts without one. */
+        private val MIGRATION_10_11 = object : Migration(10, 11) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE bookmarks ADD COLUMN note TEXT NOT NULL DEFAULT ''")
+            }
+        }
+
         fun get(context: Context): LibraryDatabase =
             instance ?: synchronized(this) {
                 instance ?: Room.databaseBuilder(
@@ -595,7 +608,7 @@ abstract class LibraryDatabase : RoomDatabase() {
                     LibraryDatabase::class.java,
                     "library.db",
                 )
-                    .addMigrations(MIGRATION_8_9, MIGRATION_9_10)
+                    .addMigrations(MIGRATION_8_9, MIGRATION_9_10, MIGRATION_10_11)
                     // Still here, and only reachable from a version older than 8. A reader
                     // upgrading from the version before this one takes the migration above and
                     // keeps everything; nobody is left without a path.

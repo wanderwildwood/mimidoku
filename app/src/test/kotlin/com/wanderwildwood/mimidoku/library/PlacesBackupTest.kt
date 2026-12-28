@@ -63,6 +63,17 @@ class PlacesBackupTest {
     }
 
     @Test
+    fun aNoteGoesOutAndComesBackAndAnOlderFileHasNone() {
+        val note = "Look this up.\nAsk about the \"lamp\"."
+        val noted = saved.map { b -> b.copy(bookmarks = b.bookmarks.map { it.copy(note = note) }) }
+        assertEquals(noted.sortedBy { it.uri }, PlacesBackup.read(PlacesBackup.write(noted)))
+        assertEquals(0, Regex("\"note\"").findAll(PlacesBackup.write(saved)).count())
+        val library = listOf(LibraryBook(tree + "Lighthouse", "The Lighthouse Keeper", "Ada Whitlock", chapters(tree + "Lighthouse", "01", "02", "03")))
+        val marks = PlacesBackup.plan(noted, library).bookmarks.getValue(tree + "Lighthouse")
+        assertEquals(listOf(note, note), marks.map { it.note })
+    }
+
+    @Test
     fun somethingElseIsNotABackup() {
         expect(BackupException.Kind.NOT_A_BACKUP) { PlacesBackup.read("not json at all") }
         expect(BackupException.Kind.NOT_A_BACKUP) { PlacesBackup.read("""{"format":"fukuyaku-backup","version":1}""") }

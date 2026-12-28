@@ -140,10 +140,23 @@
     <!-- The row after one press on its menu: a second press removes it -->
     <string name="bookmarks_remove_confirm">Remove this mark — tap again</string>
     <string name="bookmarks_cd_remove">Remove this mark</string>
-    <string name="bookmarks_cd_more">Name or remove this mark</string>
+    <string name="bookmarks_cd_more">Name, note or remove this mark</string>
     <string name="bookmarks_name">Name</string>
     <string name="bookmarks_name_hint">Where the storm begins</string>
     <string name="bookmarks_save">Save</string>
+    <!-- The first row of the player's More box -->
+    <string name="player_note_here">Note at this place</string>
+    <!-- %1$s is the time in the book, as 1:12:45 -->
+    <string name="note_title">Note at %1$s</string>
+    <string name="note_hint">Type, or speak if your keyboard has a microphone</string>
+    <string name="note_write">Write a note</string>
+    <string name="note_change">Read or change the note</string>
+    <!-- Shown for a moment on the player -->
+    <string name="note_kept">Note kept</string>
+    <!-- Row above the marks; Markdown is a kind of plain text file -->
+    <string name="notes_save">Save notes as Markdown</string>
+    <string name="notes_saved">Notes saved.</string>
+    <string name="notes_not_saved">The notes could not be saved.</string>
     <string name="bookmarks_named_line">%1$s · %2$s</string>
     <!-- A bookmark the sleep timer made, not the reader -->
     <string name="bookmarks_cd_automatic">Marked automatically</string>
@@ -179,7 +192,7 @@
     <string name="settings_ends_at">Ends at</string>
     <string name="settings_playback_speed">Playback speed</string>
     <string name="settings_save_places">Save places and bookmarks</string>
-    <string name="settings_save_places_note">Saves where you are in every book you have started, and your bookmarks, to one file you pick. Not saved: the books themselves and the settings on this page.</string>
+    <string name="settings_save_places_note">Saves where you are in every book you have started, and your bookmarks and notes, to one file you pick. Not saved: the books themselves and the settings on this page.</string>
     <string name="settings_restore_places">Restore places and bookmarks</string>
     <string name="settings_restore_places_note">Books are found by their folder, or by title and author. Add your audiobook folders first.</string>
     <string name="settings_restore_places_armed">Restore — the place and bookmarks of each book in the file are replaced by the file\'s; tap again to choose it</string>

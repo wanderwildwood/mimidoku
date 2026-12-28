@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -42,6 +43,8 @@ data class BookmarkRow(
     val automatic: Boolean,
     /** The reader's name for it, or empty. A named mark shows its name where the time was. */
     val label: String = "",
+    /** What the reader wrote there, or empty. */
+    val note: String = "",
 )
 
 /**
@@ -57,6 +60,9 @@ fun BookmarksScreen(
     onGoTo: (BookmarkRow) -> Unit,
     onDelete: (BookmarkRow) -> Unit,
     onRename: (BookmarkRow, String) -> Unit,
+    onNote: (BookmarkRow) -> Unit,
+    /** Saves the marks and notes as a Markdown file; null when there are none worth a file. */
+    onSaveNotes: (() -> Unit)?,
     onAdd: () -> Unit,
 ) {
     var open by remember { mutableStateOf<Long?>(null) }
@@ -64,6 +70,7 @@ fun BookmarksScreen(
         BookmarkDialog(
             bookmark = bookmark,
             onRename = { onRename(bookmark, it) },
+            onNote = { open = null; onNote(bookmark) },
             onDelete = { onDelete(bookmark) },
             onDismiss = { open = null },
         )
@@ -77,6 +84,28 @@ fun BookmarksScreen(
                     actions = listOf(stringResource(R.string.bookmarks_empty_add) to onAdd),
                 )
             } else PagedColumn(contentPadding = PaddingValues(top = 15.dp, bottom = 96.dp), showCutRow = true, barClearBelow = 72.dp) {
+                if (onSaveNotes != null) {
+                    item(key = "save_notes") {
+                        Column {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp)
+                                    .clickable(onClick = onSaveNotes)
+                                    .padding(start = 16.dp, end = 27.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                TextMMD(
+                                    text = stringResource(R.string.notes_save),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    lineHeight = 24.sp,
+                                    color = Color.Black,
+                                )
+                            }
+                            DottedRule()
+                        }
+                    }
+                }
                 items(bookmarks, key = { it.id }) { bookmark ->
                     Column {
                         BookmarkLine(
@@ -153,6 +182,18 @@ private fun BookmarkLine(bookmark: BookmarkRow, onClick: () -> Unit, onMore: () 
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            // Enough of the note to know it by; the three dots open the whole of it.
+            if (bookmark.note.isNotEmpty()) {
+                TextMMD(
+                    text = bookmark.note,
+                    style = MaterialTheme.typography.bodyMedium,
+                    lineHeight = 22.sp,
+                    color = Color.Black,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(bottom = 6.dp),
+                )
+            }
         }
         Box(
             modifier = Modifier.size(48.dp).clickable(onClick = onMore),

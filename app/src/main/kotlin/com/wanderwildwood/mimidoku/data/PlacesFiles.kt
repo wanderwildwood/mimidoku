@@ -72,7 +72,7 @@ object PlacesFiles {
                     lastPlayedAt = b.lastPlayedAt,
                     bookmarks = marksOf[b.uri].orEmpty().mapNotNull { m ->
                         val c = chapterOf[m.chapterUri] ?: return@mapNotNull null
-                        PlacesBackup.SavedBookmark(c.uri, c.sortIndex, c.name, m.positionMs.coerceAtLeast(0), m.createdAt, m.automatic, m.label)
+                        PlacesBackup.SavedBookmark(c.uri, c.sortIndex, c.name, m.positionMs.coerceAtLeast(0), m.createdAt, m.automatic, m.label, m.note)
                     },
                 )
             }
@@ -108,8 +108,8 @@ object PlacesFiles {
     }
 
     /** The name a book goes by on both phones: the tag when the files carry one, else the folder. */
-    private fun titleOf(b: BookEntity) = b.tagTitle?.takeIf { it.isNotBlank() } ?: b.name
-    private fun authorOf(b: BookEntity) = b.author ?: b.tagAuthor
+    internal fun titleOf(b: BookEntity) = b.tagTitle?.takeIf { it.isNotBlank() } ?: b.name
+    internal fun authorOf(b: BookEntity) = b.author ?: b.tagAuthor
 
     /** At most MAX_BYTES + 1 bytes, so a file that is too big can be told from one that just fits. */
     private fun readCapped(input: java.io.InputStream): ByteArray {

@@ -37,7 +37,7 @@ import com.wanderwildwood.mimidoku.R
 const val BOOKMARK_NAME_MAX = 60
 
 /**
- * What the three dots on a bookmark open: its name, and taking it away.
+ * What the three dots on a bookmark open: its name, its note, and taking it away.
  *
  * The name is typed here rather than in the row, because the keyboard takes half the panel and a
  * row being typed in would be under it. Removing still asks in its own face, as it did in the row.
@@ -48,6 +48,7 @@ const val BOOKMARK_NAME_MAX = 60
 fun BookmarkDialog(
     bookmark: BookmarkRow,
     onRename: (String) -> Unit,
+    onNote: () -> Unit,
     onDelete: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -83,6 +84,22 @@ fun BookmarkDialog(
                     keyboardActions = KeyboardActions(onDone = { save() }),
                 )
                 Spacer(modifier = Modifier.height(8.dp))
+                // The note has a box of its own. A name typed before going there is kept.
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable { if (name.trim() != bookmark.label) onRename(name.trim()); onNote() }
+                        .testTag("bookmark_note"),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TextMMD(
+                        text = stringResource(if (bookmark.note.isEmpty()) R.string.note_write else R.string.note_change),
+                        style = MaterialTheme.typography.bodyLarge,
+                        lineHeight = 24.sp,
+                        color = Color.Black,
+                    )
+                }
                 RemoveRow(onDelete = { onDelete(); onDismiss() })
                 Spacer(modifier = Modifier.height(24.dp))
                 Row(

@@ -67,6 +67,7 @@ import com.wanderwildwood.mimidoku.library.Folders
 import com.wanderwildwood.mimidoku.data.SOURCE_OPENED
 import com.wanderwildwood.mimidoku.glance.GlanceProvider
 import com.wanderwildwood.mimidoku.library.OpenedBook
+import com.wanderwildwood.mimidoku.library.NotesMarkdown
 import com.wanderwildwood.mimidoku.library.Progress
 import com.wanderwildwood.mimidoku.ui.DarkMode
 import com.wanderwildwood.mimidoku.library.Sameness
@@ -99,6 +100,7 @@ import com.wanderwildwood.mimidoku.ui.PlayerScreen
 import com.wanderwildwood.mimidoku.ui.AboutDialog
 import com.wanderwildwood.mimidoku.ui.ChoiceDialog
 import com.wanderwildwood.mimidoku.ui.ConfirmDialog
+import com.wanderwildwood.mimidoku.ui.NoteDialog
 import com.wanderwildwood.mimidoku.ui.NoticeDialog
 import com.wanderwildwood.mimidoku.ui.Icons
 import com.wanderwildwood.mimidoku.ui.BookmarkRow
@@ -109,6 +111,7 @@ import com.wanderwildwood.mimidoku.ui.FoldersScreen
 import com.wanderwildwood.mimidoku.ui.BookmarksScreen
 import com.wanderwildwood.mimidoku.ui.SearchScreen
 import com.wanderwildwood.mimidoku.ui.SettingRow
+import com.wanderwildwood.mimidoku.data.NotesFiles
 import com.wanderwildwood.mimidoku.data.PlacesFiles
 import com.wanderwildwood.mimidoku.library.PlacesBackup
 import com.wanderwildwood.mimidoku.ui.SettingsScreen
@@ -291,6 +294,8 @@ private fun Mimidoku(
     var chapterUri by remember { mutableStateOf<String?>(null) }
     var marks by remember { mutableStateOf<List<MarkEntity>>(emptyList()) }
     var editing by remember { mutableStateOf<Editing?>(null) }
+    // The place a note is being written at, or null.
+    var noting by remember { mutableStateOf<Noting?>(null) }
     var query by remember { mutableStateOf("") }
     // Set when Search is opened from the library, cleared once the field has taken focus.
     var searchFocusPending by remember { mutableStateOf(false) }
@@ -552,6 +557,22 @@ private fun Mimidoku(
             notice = context.getString(if (ok) R.string.places_saved else R.string.places_not_saved)
         }
     }
+    // The marks and notes of the book in the player, as Markdown, to a file the reader picks.
+    val saveNotes = rememberLauncherForActivityResult(FilesCreateDocument("text/markdown")) { uri ->
+        val book = playing
+        if (uri == null || book == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val files = library.chaptersOf(book.uri)
+            val inside = library.marksOf(book.uri)
+            val ok = NotesFiles.save(
+                context,
+                uri,
+                book,
+                partsOf(files, inside).map { NotesMarkdown.Chapter(it.title, it.chapterUri, it.startMs) },
+            )
+            notice = context.getString(if (ok) R.string.notes_saved else R.string.notes_not_saved)
+        }
+    }
     val restorePlaces = rememberLauncherForActivityResult(FilesOpenDocument(writable = false)) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         // Paused first, or the player would go on writing its own place over the restored one.
@@ -703,13 +724,7 @@ private fun Mimidoku(
     // A book is read in parts. Usually a part is a file; for a book delivered as one long
     // recording it is a mark inside that file. Everything downstream treats them the same, so
     // neither kind of book needs its own transport, its own list or its own label.
-    val parts = remember(chapters, marks) {
-        if (marks.isNotEmpty()) {
-            marks.map { Part(it.title, it.chapterUri, it.startMs) }
-        } else {
-            chapters.map { Part(it.name.withoutExtension(), it.uri, 0L) }
-        }
-    }
+    val parts = remember(chapters, marks) { partsOf(chapters, marks) }
     val startsAt = remember(parts, chapters) {
         // Where a part begins in the whole book: everything before its file, plus its own offset.
         var before = 0L
@@ -1244,6 +1259,18 @@ private fun Mimidoku(
                                         context.getString(if (preferences.skipSilence) R.string.player_skip_silence_on else R.string.player_skip_silence_off)
                                 },
                                 onBookmarks = { screen = Screen.Bookmarks },
+                                onNote = {
+                                    // Read before the pause, so the note stands where it was asked for.
+                                    val c = controller
+                                    val loaded = c != null && c.mediaItemCount > 0 && chapterUri != null
+                                    val at = if (loaded) c!!.currentPosition.coerceAtLeast(0) else shownPosition
+                                    val chapter = chapterUri ?: book.currentChapterUri ?: chapters.firstOrNull()?.uri
+                                    if (chapter != null) {
+                                        val resume = loaded && c!!.isPlaying
+                                        if (resume) c!!.pause()
+                                        noting = Noting(null, book.uri, chapter, at, "", resume)
+                                    }
+                                },
                                 onAuthor = authorOf(book)?.let { author ->
                                     { screen = Screen.Shelf(author, by = Shelving.Author, back = Screen.Player) }
                                 },
@@ -1384,6 +1411,7 @@ private fun Mimidoku(
                                     position = it.positionMs.asClock(),
                                     automatic = it.automatic,
                                     label = it.label,
+                                    note = it.note,
                                 )
                             },
                             onClose = { screen = Screen.Player },
@@ -1395,6 +1423,16 @@ private fun Mimidoku(
                             },
                             onDelete = { row -> scope.launch { library.deleteBookmark(row.id) } },
                             onRename = { row, name -> scope.launch { library.renameBookmark(row.id, name) } },
+                            onNote = { row ->
+                                marks.firstOrNull { it.id == row.id }?.let {
+                                    noting = Noting(it.id, it.bookUri, it.chapterUri, it.positionMs, it.note, resume = false)
+                                }
+                            },
+                            onSaveNotes = if (marks.any { NotesMarkdown.wanted(it.automatic, it.label, it.note) }) {
+                                { saveNotes.launch(NotesMarkdown.fileName(PlacesFiles.titleOf(book))) }
+                            } else {
+                                null
+                            },
                             onAdd = {
                                 val chapter = chapterUri
                                 if (chapter != null) {
@@ -2043,6 +2081,26 @@ private fun Mimidoku(
     // Asked, the same way removing a bookmark is. What it costs to undo is minutes of wifi, and
     // the reader's place in the book is not at stake either way -- that stays whether the audio
     // is here or not, which is worth saying on the dialog rather than leaving them to wonder.
+    noting?.let { place ->
+        val done = {
+            noting = null
+            if (place.resume) controller?.play()
+        }
+        NoteDialog(
+            title = stringResource(R.string.note_title, place.positionMs.asClock()),
+            note = place.note,
+            onSave = { text ->
+                scope.launch {
+                    if (place.markId != null) library.noteBookmark(place.markId, text)
+                    else library.addBookmark(place.bookUri, place.chapterUri, place.positionMs, automatic = false, note = text)
+                }
+                if (place.markId == null) announcement = context.getString(R.string.note_kept)
+                done()
+            },
+            onCancel = { done() },
+        )
+    }
+
     notice?.let { NoticeDialog(text = it, onDismiss = { notice = null }) }
 
     givingBack?.let { book ->
@@ -2428,6 +2486,26 @@ private fun Shelving.shown(key: String, resources: Resources): String = when {
 
 /** One part of a book: a file of its own, or a marked place inside a longer one. */
 private data class Part(val title: String, val chapterUri: String, val startMs: Long)
+
+private fun partsOf(chapters: List<ChapterEntity>, marks: List<MarkEntity>): List<Part> =
+    if (marks.isNotEmpty()) {
+        marks.map { Part(it.title, it.chapterUri, it.startMs) }
+    } else {
+        chapters.map { Part(it.name.withoutExtension(), it.uri, 0L) }
+    }
+
+/**
+ * A note being written. [markId] is null for one at a place not marked yet, which is marked when
+ * the note is saved; [resume] is whether the book was playing and goes on when the box closes.
+ */
+private data class Noting(
+    val markId: Long?,
+    val bookUri: String,
+    val chapterUri: String,
+    val positionMs: Long,
+    val note: String,
+    val resume: Boolean,
+)
 
 /**
  * Far enough into a part that "previous" means the start of this one rather than the last one.
