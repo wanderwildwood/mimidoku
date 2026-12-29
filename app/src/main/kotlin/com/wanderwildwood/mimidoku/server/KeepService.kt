@@ -47,7 +47,7 @@ import kotlinx.coroutines.withContext
 class KeepService : Service() {
 
     /** A book being fetched, and how far along it is. */
-    data class Keeping(val bookUri: String, val title: String, val done: Int, val total: Int)
+    data class Keeping(val bookUri: String, val title: String, val percent: Int?)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val waiting = ArrayDeque<Pair<String, String>>()
@@ -98,7 +98,7 @@ class KeepService : Service() {
         try {
             while (true) {
                 val (uri, title) = waiting.removeFirstOrNull() ?: break
-                _now.value = Keeping(uri, title, 0, 0)
+                _now.value = Keeping(uri, title, null)
                 show(notification(_now.value))
                 val said = keep(uri, title)
                 _now.value = null
@@ -145,9 +145,13 @@ class KeepService : Service() {
         var said: String? = null
         preferences.failedDownloads -= uri
         try {
-            val kept = AbsDownloader.downloadBook(this, client, dao, uri) { done, total, _ ->
-                _now.value = Keeping(uri, title, done, total)
-                show(notification(_now.value))
+            val kept = AbsDownloader.downloadBook(this, client, dao, uri) { done, total, fraction ->
+                val next = Keeping(uri, title, AbsDownloader.percent(done, total, fraction))
+                // Drawn again only when the figure changes.
+                if (next != _now.value) {
+                    _now.value = next
+                    show(notification(next))
+                }
             }
             said = when (kept) {
                 is AbsResult.Failure -> {
@@ -200,13 +204,13 @@ class KeepService : Service() {
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(now?.title?.ifEmpty { null } ?: getString(R.string.library_keeping))
             .setContentText(
-                if (now != null && now.total > 0) {
-                    getString(R.string.library_keeping_progress, now.done, now.total)
+                if (now?.percent != null) {
+                    getString(R.string.library_keeping_progress, now.percent)
                 } else {
                     getString(R.string.library_keeping)
                 },
             )
-            .apply { if (now != null && now.total > 0) setProgress(now.total, now.done, false) }
+            .apply { now?.percent?.let { setProgress(100, it, false) } }
             .setOngoing(true)
             .setOnlyAlertOnce(true)
             .setSilent(true)

@@ -92,6 +92,18 @@ object AbsDownloader {
     private fun isOnPhone(chapter: ChapterEntity) = chapter.audioUri.startsWith("file:")
 
     /**
+     * How far a download has got, in whole fives: [done] chapters of [total], and [fraction] of
+     * the one arriving. Coarse on purpose, since every new figure is a redraw of the panel.
+     */
+    fun percent(done: Int, total: Int, fraction: Float): Int {
+        if (total <= 0) return 0
+        val exact = ((done + fraction) * 100f / total + 0.01f).toInt().coerceIn(0, 100)
+        return exact / PERCENT_STEP * PERCENT_STEP
+    }
+
+    private const val PERCENT_STEP = 5
+
+    /**
      * Fetches a whole book, chapter by chapter.
      *
      * Each chapter is written to a temporary name and moved into place only once it is whole, so
@@ -117,7 +129,7 @@ object AbsDownloader {
             coroutineContext.ensureActive()
             if (isOnPhone(chapter)) {
                 done++
-                onProgress(done, chapters.size, 1f)
+                onProgress(done, chapters.size, 0f)
                 continue
             }
             val url = client.chapterUrl(bookUri, chapter.uri)!!
@@ -144,7 +156,7 @@ object AbsDownloader {
                     // arrives without a length; it is read from the file now that it is here.
                     if (chapter.durationMs <= 0L) DurationReader(context).now(chapter.copy(audioUri = audio))
                     done++
-                    onProgress(done, chapters.size, 1f)
+                    onProgress(done, chapters.size, 0f)
                 }
             }
         }

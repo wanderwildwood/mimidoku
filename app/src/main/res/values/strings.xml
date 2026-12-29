@@ -58,8 +58,8 @@
     <string name="library_percent">%1$d%%</string>
     <!-- On a book row while it downloads -->
     <string name="library_keeping">Downloading…</string>
-    <!-- On a book row while it downloads. %1$d files done out of %2$d -->
-    <string name="library_keeping_progress">Downloading — %1$d of %2$d</string>
+    <!-- On a book row while it downloads. %1$d is a whole number from 0 to 100 -->
+    <string name="library_keeping_progress">Downloading — %1$d%%</string>
     <!-- Dialog asking to download a book. %1$s is the book's title -->
     <string name="library_keep_title">Download \"%1$s\" to this phone?</string>
     <!-- The button that confirms the download (verb) -->
@@ -386,8 +386,8 @@
     <string name="download_failed">\"%1$s\" did not download.</string>
     <!-- The line along the bottom while a book downloads. %1$s is the book's title -->
     <string name="download_bar">Downloading \"%1$s\"</string>
-    <!-- Beside it: %1$d chapters done out of %2$d -->
-    <string name="download_bar_progress">%1$d of %2$d</string>
+    <!-- Beside it: %1$d is a whole number from 0 to 100 -->
+    <string name="download_bar_progress">%1$d%%</string>
     <!-- Dialog from that line. %1$s is the book's title -->
     <string name="download_stop_title">Stop downloading \"%1$s\"?</string>
 

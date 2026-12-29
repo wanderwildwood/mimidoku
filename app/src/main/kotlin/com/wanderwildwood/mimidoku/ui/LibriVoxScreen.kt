@@ -34,7 +34,7 @@ data class LibriVoxRow(
     /** What it is taking up, once it is all on the phone; null while it streams. */
     val size: String?,
     val onPhone: Boolean,
-    /** "Downloading — 3 of 12" while it is being fetched, otherwise null. */
+    /** "Downloading — 35%" while it is being fetched, otherwise null. */
     val keeping: String?,
     val failed: Boolean,
 )

@@ -342,8 +342,8 @@ private fun Mimidoku(
     // download is minutes of waiting and the shelf is where the reader will be waiting.
     val keepingState by KeepService.now.collectAsState()
     val keepingNow = keepingState?.let {
-        it.bookUri to if (it.total > 0) {
-            stringResource(R.string.library_keeping_progress, it.done, it.total)
+        it.bookUri to if (it.percent != null) {
+            stringResource(R.string.library_keeping_progress, it.percent)
         } else {
             stringResource(R.string.library_keeping)
         }
@@ -2033,11 +2033,7 @@ private fun Mimidoku(
         when {
             fetching != null -> DownloadBar(
                 text = stringResource(R.string.download_bar, fetching.title),
-                progress = if (fetching.total > 0) {
-                    stringResource(R.string.download_bar_progress, fetching.done, fetching.total)
-                } else {
-                    null
-                },
+                progress = fetching.percent?.let { stringResource(R.string.download_bar_progress, it) },
                 onClick = { stoppingDownload = true },
             )
             downloadSaid != null -> DownloadBar(text = downloadSaid.orEmpty(), progress = null, onClick = null)
