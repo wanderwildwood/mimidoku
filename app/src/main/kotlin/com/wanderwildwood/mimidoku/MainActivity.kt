@@ -2053,7 +2053,15 @@ private fun Mimidoku(
     // meant to press the book below it should not discover that in a hundred megabytes.
     keeping?.let { book ->
         ConfirmDialog(
-            title = stringResource(R.string.library_keep_title, book.shownTitle()),
+            title = if (book.sourceType == LibriVox.SOURCE && book.durationMs > 0) {
+                stringResource(
+                    R.string.librivox_keep_title,
+                    book.shownTitle(),
+                    LibriVox.estimatedBytes(book.durationMs).asSize(context.resources),
+                )
+            } else {
+                stringResource(R.string.library_keep_title, book.shownTitle())
+            },
             action = stringResource(R.string.library_keep_action),
             onDismiss = { keeping = null },
             onConfirm = {
@@ -2165,7 +2173,10 @@ private fun Mimidoku(
     // those cannot be fetched again.
     removingLv?.let { row ->
         ConfirmDialog(
-            title = stringResource(R.string.librivox_remove_title, row.title),
+            title = stringResource(
+                if (row.onPhone) R.string.librivox_remove_downloaded_title else R.string.librivox_remove_title,
+                row.title,
+            ),
             action = stringResource(R.string.librivox_remove_action),
             onDismiss = { removingLv = null },
             onConfirm = {

@@ -45,7 +45,7 @@ data class LibriVoxRow(
  * Finding a book is done in Search, beside the reader's own books; this is where the ones found
  * are looked after. Each book plays from the internet until it is downloaded, and its row says
  * which: one on the phone gives its size and can be taken off again (it goes back to streaming,
- * with the place kept), one that streams can be downloaded, or removed from the library.
+ * with the place kept), one that streams can be downloaded. Either can be removed from the library.
  */
 @Composable
 fun LibriVoxScreen(
@@ -139,7 +139,10 @@ private fun LibriVoxLine(
         when {
             // While it is coming down, the shelf's download line is where it is stopped.
             book.keeping != null -> Unit
-            book.onPhone -> RowIcon(Icons.Delete, stringResource(R.string.librivox_cd_take_off), onTakeOff)
+            book.onPhone -> {
+                RowIcon(Icons.Delete, stringResource(R.string.librivox_cd_take_off), onTakeOff)
+                RowIcon(Icons.Close, stringResource(R.string.librivox_cd_remove), onRemove)
+            }
             else -> {
                 RowIcon(Icons.Download, stringResource(R.string.library_keep_action), onDownload)
                 RowIcon(Icons.Close, stringResource(R.string.librivox_cd_remove), onRemove)

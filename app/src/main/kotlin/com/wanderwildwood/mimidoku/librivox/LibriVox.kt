@@ -172,6 +172,12 @@ object LibriVox {
         return dao.book(uri) ?: row
     }
 
+    /**
+     * About what a book takes up once downloaded. The catalog gives how long each chapter is and
+     * not how big, and the recordings it points at are 64 kb/s, which is 8 bytes a millisecond.
+     */
+    fun estimatedBytes(durationMs: Long): Long = durationMs.coerceAtLeast(0) * 8
+
     /** What the downloader needs to keep a LibriVox book on the phone. */
     object Files : BookFiles {
         override fun chapterUrl(bookUri: String, chapterUri: String): String? =

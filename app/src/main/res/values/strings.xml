@@ -478,9 +478,12 @@
     <string name="librivox_credit">Recordings by LibriVox volunteers (librivox.org), in the public domain in the United States; elsewhere, the book itself may still be under copyright. The audio comes from the Internet Archive.</string>
     <string name="librivox_cd_take_off">Take off this phone</string>
     <string name="librivox_cd_remove">Remove from the library</string>
+    <!-- Dialog asking to download a LibriVox book. %1$s is the title, %2$s a size such as 360 MB -->
+    <string name="librivox_keep_title">Download \"%1$s\" to this phone? It is about %2$s.</string>
     <string name="librivox_take_off_title">Take \"%1$s\" off this phone? It will play from the internet again, from the same place.</string>
     <string name="librivox_take_off_action">Take off</string>
     <string name="librivox_remove_title">Remove \"%1$s\" from the library? Your place and bookmarks in it go too.</string>
+    <string name="librivox_remove_downloaded_title">Remove \"%1$s\" from the library? The download, your place and your bookmarks in it go too.</string>
     <string name="librivox_remove_action">Remove</string>
     <string name="search_from_librivox">From LibriVox</string>
     <string name="librivox_in_library">In your library</string>

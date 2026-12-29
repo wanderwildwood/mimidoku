@@ -73,4 +73,9 @@ class LibriVoxTest {
         assertEquals("Theodora", LibriVox.withoutArticle("Theodora"))
         assertEquals("Anna Karenina", LibriVox.withoutArticle("Anna Karenina"))
     }
+    @Test
+    fun aDownloadIsEstimatedAt64KilobitsASecond() {
+        assertEquals(374_400_000L, LibriVox.estimatedBytes(13 * 3_600_000L))
+        assertEquals(0L, LibriVox.estimatedBytes(-1))
+    }
 }
