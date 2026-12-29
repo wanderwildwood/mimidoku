@@ -56,9 +56,12 @@ changes nothing.
 
 ## Shelf
 
-Shelf (com.wanderwildwood.shoka), when installed, can ask whether the library has one book, by
-its title and author, so that its book page can offer **Listen**. The answer is that book's
-entry or nothing. No other app is answered, and the library is never listed for anyone.
+Shelf (com.wanderwildwood.shoka), a companion app by the same developer, when installed, may read
+from the book list through the `com.wanderwildwood.mimidoku.books` provider, so that its book page
+can offer **Listen**. It asks about one book by its title and author, and is told the matching
+entries or nothing: each one's title and the address Audio Reader knows it by, which for a book in
+your folder can include folder and file names. No other app is answered, and the whole list is
+never handed over.
 
 ## Other apps on the phone
 

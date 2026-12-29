@@ -32,7 +32,7 @@
     </plurals>
     <string name="library_recent">Recent</string>
     <string name="library_no_books">No books yet</string>
-    <string name="library_empty">There are no books here yet. Choose the folder your audiobooks are in, or connect an Audiobookshelf server you run, and they will be listed here.</string>
+    <string name="library_empty">There are no books here yet. Choose the folder your audiobooks are in, or connect an Audiobookshelf server or a Nextcloud folder of your own, and they will be listed here. With LibriVox turned on in Settings, Search also finds free public-domain audiobooks.</string>
     <string name="library_empty_folder">Choose a folder</string>
     <string name="library_empty_server">Connect a server</string>
     <string name="library_empty_nextcloud">Connect a Nextcloud folder</string>
@@ -188,6 +188,7 @@
     <string name="settings_shake">Shake sensitivity</string>
     <!-- A soft chime when a shake or a headset button restarts the sleep timer while the book is fading out -->
     <string name="settings_sleep_chime">Chime when the timer restarts</string>
+    <string name="settings_sleep_chime_note">A soft sound when a shake or a headset button restarts the timer while the book is fading out</string>
     <string name="settings_auto_sleep">Automatic sleep timer</string>
     <!-- The start and end of the nightly hours the sleep timer turns itself on in -->
     <string name="settings_starts_at">Starts at</string>
@@ -249,9 +250,9 @@
     <!-- The donation link label, beside a drawing of a llama. A fixed phrase: a verb and an object -->
     <string name="about_feed_the_llamas">Feed the llamas</string>
     <!-- Button that closes the About dialog -->
-    <string name="about_what">An audiobook player that keeps your place in every book, with chapters, bookmarks, a sleep timer and playback speed. It reads a folder on the phone, an Audiobookshelf server or a Nextcloud folder of your own.</string>
+    <string name="about_what">An audiobook player that keeps your place in every book, with chapters, bookmarks, a sleep timer and playback speed. It reads a folder on the phone, an Audiobookshelf server or a Nextcloud folder of your own, and, if you turn it on, finds free public-domain audiobooks from LibriVox.</string>
     <string name="about_privacy_heading">Privacy</string>
-    <string name="about_privacy">Your books, bookmarks, notes and place in each book stay on this phone. The app goes online only if you set up an Audiobookshelf server or a Nextcloud folder of your own, or turn on LibriVox, and then only to those. Your server is asked for its books and the ones you choose; it is never told where you are in a book. With LibriVox on, what you type in Search goes to its catalog (librivox.org), and its books play or download from the Internet Archive (archive.org). They see this phone\'s internet address, as any website does, and nothing else about you. The address and key or app password are kept on this phone, sealed. A server on a home network uses plain http. Nothing is sent to the app\'s maker. There are no ads, no analytics and no tracking. Glance, if you allow it, is handed the title of the book playing. \"Feed the llamas\" in About opens a donation page (square.link) in your browser, only when you press it. The app sends nothing there; if you give, the payment is handled on that page by Square, not by this app.</string>
+    <string name="about_privacy">Your books, bookmarks, notes and place in each book stay on this phone. The app goes online only if you set up an Audiobookshelf server or a Nextcloud folder of your own, or turn on LibriVox, and then only to those. Your server is asked for its books and the ones you choose; it is never told where you are in a book. With LibriVox on, what you type in Search goes to its catalog (librivox.org), and its books play or download from the Internet Archive (archive.org). They see this phone\'s internet address, as any website does, and nothing else about you. The address and key or app password are kept on this phone, sealed. A server on a home network uses plain http. Nothing is sent to the app\'s maker. There are no ads, no analytics and no tracking. Glance, if you allow it, is handed the title of the book playing. Shelf, if it is installed, can ask whether the library has a book, by its title and author. \"Feed the llamas\" in About opens a donation page (square.link) in your browser, only when you press it. The app sends nothing there; if you give, the payment is handled on that page by Square, not by this app.</string>
     <string name="about_privacy_lockscreen">Lock-screen controls, if you switch them on, use an accessibility service that reads only the lock screen.</string>
     <string name="about_terms_heading">Terms</string>
     <string name="about_terms">This app is free software under the GNU General Public License, version 3 only. It comes with no warranty: use it at your own risk. Deleting audio files cannot be undone. A donation through \"Feed the llamas\" is voluntary and unlocks nothing: the app is the same with or without one.</string>
@@ -460,10 +461,12 @@
     <string name="privacy_rights">Under the GDPR you can ask to see the data held about you, to have it corrected or deleted, to limit or object to its use, to take a copy with you, to withdraw consent, and to complain to a data protection authority. Since the app keeps what it stores only on your phone, you can do most of this yourself: remove a book from the shelf or delete its downloaded files, save your places and bookmarks to a file with Save places and bookmarks, forget a server in Settings, clear the app\'s data in Android\'s settings, or uninstall the app. A server of your own is yours: what it keeps is up to you.</string>
     <!-- /shared-about -->
     <string name="settings_dark">Dark mode</string>
+    <string name="settings_dark_note">White text on a black screen</string>
     <string name="page_arrow_previous">Previous page</string>
     <string name="page_arrow_next">Next page</string>
     <!-- LibriVox: public-domain audiobooks, off until turned on in Settings. -->
     <string name="settings_librivox">LibriVox</string>
+    <string name="settings_librivox_note">Free public-domain audiobooks, from the internet</string>
     <string name="settings_librivox_books">LibriVox books</string>
     <string name="settings_librivox_none">None yet — find them in Search</string>
     <string name="librivox_title">LibriVox</string>

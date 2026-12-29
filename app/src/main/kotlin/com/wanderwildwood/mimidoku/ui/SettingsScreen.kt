@@ -43,8 +43,8 @@ data class SettingRow(
     val value: String?,
     /**
      * On or off, for a preference that is only ever one of the two. Such a row draws a switch and
-     * needs no [value]: the switch is already showing what it is set to, and a second line saying
-     * "On" underneath it would be the same fact twice.
+     * needs no [value] to say which: the switch is already showing it, and a second line saying
+     * "On" underneath would be the same fact twice. A [value] there says what the switch does.
      */
     val toggle: Boolean? = null,
     /**

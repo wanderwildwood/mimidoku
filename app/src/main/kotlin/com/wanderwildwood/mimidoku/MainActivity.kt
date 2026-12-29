@@ -1841,7 +1841,7 @@ private fun Mimidoku(
                                 SettingRow(
                                     key = "librivox",
                                     title = stringResource(R.string.settings_librivox),
-                                    value = null,
+                                    value = stringResource(R.string.settings_librivox_note),
                                     toggle = preferences.libriVox,
                                 ),
                             )
@@ -1898,7 +1898,7 @@ private fun Mimidoku(
                                 SettingRow(
                                     key = "chime",
                                     title = stringResource(R.string.settings_sleep_chime),
-                                    value = null,
+                                    value = stringResource(R.string.settings_sleep_chime_note),
                                     toggle = preferences.sleepChime,
                                 ),
                             )
@@ -1906,7 +1906,7 @@ private fun Mimidoku(
                                 SettingRow(
                                     key = "dark",
                                     title = stringResource(R.string.settings_dark),
-                                    value = null,
+                                    value = stringResource(R.string.settings_dark_note),
                                     toggle = DarkMode.on,
                                 ),
                             )
