@@ -6,6 +6,20 @@ import org.junit.Test
 class ProgressTest {
 
     @Test
+    fun theStripSaysFinishedAtTheEndAndForAFinishedBookAtRest() {
+        assertEquals(true, Progress.saysFinished(endReached = true, playing = false, storedFinished = false))
+        assertEquals(true, Progress.saysFinished(endReached = false, playing = false, storedFinished = true))
+    }
+
+    @Test
+    fun aFinishedBookPlayedAgainShowsItsTimeAtOnceAndAfterAPause() {
+        // Sounding, before the new place has been written.
+        assertEquals(false, Progress.saysFinished(endReached = false, playing = true, storedFinished = true))
+        // Paused, with the new place written: the library no longer calls it finished.
+        assertEquals(false, Progress.saysFinished(endReached = false, playing = false, storedFinished = false))
+    }
+
+    @Test
     fun playerLengthWinsOnceItHasRead() {
         assertEquals(600_000L, Progress.chapterLength(600_000, 590_000))
     }

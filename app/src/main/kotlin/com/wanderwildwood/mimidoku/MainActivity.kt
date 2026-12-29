@@ -814,8 +814,10 @@ private fun Mimidoku(
             remaining = when {
                 screen == Screen.Player -> remaining.asClock()
                 // A book read to its end says so, not "0 min left". The book held here is the
-                // copy taken when it was opened, so the end just reached is asked of the player.
-                endNoted || it.isFinished() -> context.getString(R.string.library_finished)
+                // copy taken when it was opened, so the end just reached is asked of the player,
+                // and whether it is still finished of the library's row as it is now.
+                Progress.saysFinished(endNoted, isPlaying, (byUri[it.uri] ?: it).isFinished()) ->
+                    context.getString(R.string.library_finished)
                 else -> remaining.asMinutesLeft(context.resources)
             },
             isPlaying = isPlaying,

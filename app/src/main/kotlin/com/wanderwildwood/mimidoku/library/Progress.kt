@@ -31,6 +31,15 @@ object Progress {
         durationMs > 0 && progressMs >= durationMs - FINISHED_WITHIN_MS
 
     /**
+     * Whether the strip under the lists says "Finished" for the book it holds. [storedFinished]
+     * is what the library has written down now, not what it said when the book was opened: a
+     * finished book played again is started again. The first write comes a few seconds after
+     * Play, so a book that is sounding is not called finished while it waits for it.
+     */
+    fun saysFinished(endReached: Boolean, playing: Boolean, storedFinished: Boolean): Boolean =
+        endReached || (storedFinished && !playing)
+
+    /**
      * Where a book stands with its reader. One played to its end is finished rather than still
      * started; played again it is started again, since its place moves back off the end.
      */
