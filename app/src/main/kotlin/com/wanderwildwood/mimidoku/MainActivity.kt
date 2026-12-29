@@ -399,8 +399,9 @@ private fun Mimidoku(
     var takingOff by remember { mutableStateOf<LibriVoxRow?>(null) }
     var removingLv by remember { mutableStateOf<LibriVoxRow?>(null) }
     var libriVoxSizes by remember { mutableStateOf<Map<String, Long>>(emptyMap()) }
-    // Something the app has to say: a file that cannot be opened, places saved or not.
-    var notice by remember { mutableStateOf<String?>(null) }
+    // Something the app has to say: a file that cannot be opened, places saved or not. Kept when
+    // Android builds the screen anew, so words nobody has dismissed yet do not vanish.
+    var notice by rememberSaveable { mutableStateOf<String?>(null) }
     // The folder whose reading is being asked about: set when one is granted, and again whenever
     // a row is pressed to correct it.
     var asking by remember { mutableStateOf<Uri?>(null) }
