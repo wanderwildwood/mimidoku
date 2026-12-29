@@ -20,6 +20,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import com.mudita.mmd.components.text.TextMMD
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -65,6 +66,17 @@ fun LibraryScreen(
     // that lives on the card alone has nothing to ask, and the swipe does nothing there.
     onPullAtTop: (() -> Unit)? = null,
 ) {
+    // The list holds on to the row at its top when rows are added, so the Recent row, added above
+    // the first shelf after the first playback, landed out of sight. A list at its start stays at
+    // its start; one the reader has scrolled is left where it is.
+    val hasRecent = onRecentClick != null
+    remember(listState, hasRecent) {
+        val atStart = hasRecent && Snapshot.withoutReadObservation {
+            listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset == 0
+        }
+        if (atStart) listState.requestScrollToItem(0)
+        atStart
+    }
     Column(modifier = Modifier.fillMaxSize().background(Color.White)) {
         ScreenTopBar(
             title = stringResource(R.string.library_title),
