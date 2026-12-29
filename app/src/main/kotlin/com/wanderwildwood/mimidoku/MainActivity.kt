@@ -224,8 +224,9 @@ private sealed interface Screen {
     data object Search : Screen
     data object Bookmarks : Screen
     data object Folders : Screen
-    data object Server : Screen
-    data object Nextcloud : Screen
+    /** The two server forms, and where their Back goes: the empty library opens them too. */
+    data class Server(val back: Screen = Settings) : Screen
+    data class Nextcloud(val back: Screen = Settings) : Screen
     data object LibriVox : Screen
 }
 
@@ -1067,8 +1068,8 @@ private fun Mimidoku(
             Screen.Bookmarks -> Screen.Player
             is Screen.Shelf -> leaving.back
             Screen.Folders -> Screen.Settings
-            Screen.Server -> Screen.Settings
-            Screen.Nextcloud -> Screen.Settings
+            is Screen.Server -> leaving.back
+            is Screen.Nextcloud -> leaving.back
             Screen.LibriVox -> Screen.Settings
             else -> Screen.Library
         }
@@ -1160,8 +1161,8 @@ private fun Mimidoku(
                         }.takeIf { (preferences.hasServer && preferences.serverLibraryId.isNotBlank()) || preferences.hasNextcloud },
                         onRecentClick = { screen = Screen.Recent }.takeIf { recentBooks.isNotEmpty() },
                         onChooseFolder = { pickFolder.launch(null) },
-                        onConnectServer = { screen = Screen.Server }.takeIf { !preferences.hasServer },
-                        onConnectNextcloud = { serverStatus = null; screen = Screen.Nextcloud }.takeIf { !preferences.hasNextcloud },
+                        onConnectServer = { screen = Screen.Server(back = Screen.Library) }.takeIf { !preferences.hasServer },
+                        onConnectNextcloud = { serverStatus = null; screen = Screen.Nextcloud(back = Screen.Library) }.takeIf { !preferences.hasNextcloud },
                     )
                 }
 
@@ -1492,7 +1493,7 @@ private fun Mimidoku(
                     )
                 }
 
-                Screen.Server -> {
+                is Screen.Server -> {
                     ServerScreen(
                         address = preferences.serverUrl,
                         key = preferences.serverToken,
@@ -1500,7 +1501,7 @@ private fun Mimidoku(
                         kept = keptBooks.filter { it.id.startsWith(AbsSync.SOURCE_ABS + ":") },
                         isBusy = serverBusy,
                         status = serverStatus,
-                        onBack = { screen = Screen.Settings },
+                        onBack = { screen = current.back },
                         onCancel = { serverJob?.cancel() },
                         onConnect = { entered ->
                             serverJob = scope.launch {
@@ -1602,7 +1603,7 @@ private fun Mimidoku(
                     )
                 }
 
-                Screen.Nextcloud -> {
+                is Screen.Nextcloud -> {
                     // Whether Home has an account for this app is asked again each time the screen opens.
                     LaunchedEffect(Unit) { askHome() }
                     // One job at a time on the network, shared with the Audiobookshelf screen.
@@ -1638,7 +1639,7 @@ private fun Mimidoku(
                         kept = keptBooks.filter { it.id.startsWith(NextcloudSync.SOURCE_NC + ":") },
                         isBusy = serverBusy,
                         status = serverStatus,
-                        onBack = { screen = Screen.Settings },
+                        onBack = { screen = current.back },
                         onCancel = { serverJob?.cancel() },
                         onConnect = { entered ->
                             serverJob = scope.launch {
@@ -1978,8 +1979,8 @@ private fun Mimidoku(
                             when (row.key) {
                                 "folders" -> screen = Screen.Folders
                                 // What one screen last said is not news on the other.
-                                "server" -> { if (!serverBusy) serverStatus = null; screen = Screen.Server }
-                                "nextcloud" -> { if (!serverBusy) serverStatus = null; screen = Screen.Nextcloud }
+                                "server" -> { if (!serverBusy) serverStatus = null; screen = Screen.Server() }
+                                "nextcloud" -> { if (!serverBusy) serverStatus = null; screen = Screen.Nextcloud() }
                                 "librivox" -> preferences.libriVox = !preferences.libriVox
                                 "libriVoxBooks" -> screen = Screen.LibriVox
                                 "shelving" -> editing = Editing.Shelving
