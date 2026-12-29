@@ -20,6 +20,20 @@ class ProgressTest {
     }
 
     @Test
+    fun minutesLeftRoundToTheNearest() {
+        assertEquals(13L, Progress.minutesLeft(802_000))
+        assertEquals(14L, Progress.minutesLeft(810_000))
+        assertEquals(60L, Progress.minutesLeft(3_599_000))
+    }
+
+    @Test
+    fun minutesLeftIsNeverNoneWhileSomethingRemains() {
+        assertEquals(1L, Progress.minutesLeft(1))
+        assertEquals(1L, Progress.minutesLeft(20_000))
+        assertEquals(0L, Progress.minutesLeft(0))
+    }
+
+    @Test
     fun playerLengthWinsOnceItHasRead() {
         assertEquals(600_000L, Progress.chapterLength(600_000, 590_000))
     }

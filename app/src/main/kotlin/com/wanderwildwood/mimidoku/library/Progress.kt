@@ -22,6 +22,10 @@ object Progress {
     fun remaining(laterChaptersMs: List<Long>, chapterLengthMs: Long, positionMs: Long): Long =
         laterChaptersMs.sumOf { it.coerceAtLeast(0) } + (chapterLengthMs - positionMs).coerceAtLeast(0)
 
+    /** Minutes left, to the nearest minute, and never none while something is left. */
+    fun minutesLeft(remainingMs: Long): Long =
+        if (remainingMs <= 0) 0 else ((remainingMs + 30_000) / 60_000).coerceAtLeast(1)
+
     /** Where the knob sits, 0 to 1; at the start when the length is not known. */
     fun seekFraction(positionMs: Long, lengthMs: Long): Float =
         if (lengthMs > 0) (positionMs.toFloat() / lengthMs).coerceIn(0f, 1f) else 0f

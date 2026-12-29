@@ -1410,7 +1410,11 @@ private fun Mimidoku(
                                     id = it.id,
                                     when_ = stringResource(
                                         R.string.bookmarks_when,
-                                        DateUtils.getRelativeTimeSpanString(it.createdAt, now, DateUtils.MINUTE_IN_MILLIS),
+                                        if (now - it.createdAt < DateUtils.MINUTE_IN_MILLIS) {
+                                            stringResource(R.string.bookmarks_just_now)
+                                        } else {
+                                            DateUtils.getRelativeTimeSpanString(it.createdAt, now, DateUtils.MINUTE_IN_MILLIS)
+                                        },
                                         DateFormat.getTimeFormat(context).format(it.createdAt),
                                     ),
                                     position = it.positionMs.asClock(),
@@ -2745,7 +2749,7 @@ private fun MediaController.ask(action: String, on: Boolean) {
 /** Hours only when there are hours, because most chapters do not have any. */
 /** The strip's reading off the player: hours and minutes left, never seconds. */
 private fun Long.asMinutesLeft(resources: Resources): String {
-    val minutes = ((this / 1000) + 59) / 60
+    val minutes = Progress.minutesLeft(this)
     return if (minutes >= 60) {
         resources.getString(R.string.now_playing_hours, minutes / 60, minutes % 60)
     } else {

@@ -82,7 +82,7 @@
     <string name="player_cd_speed">Playback speed</string>
     <string name="player_cd_skip_silence">Skip silence</string>
     <string name="player_cd_more">More</string>
-    <string name="player_tool_close">Back</string>
+    <string name="player_tool_close">Close</string>
     <plurals name="player_cd_sleep_timer_set">
         <item quantity="one">Sleep timer, %d minute set</item>
         <item quantity="other">Sleep timer, %d minutes set</item>
@@ -137,6 +137,8 @@
     <string name="bookmarks_cd_add">Mark this place</string>
     <!-- When a bookmark was made. %1$s is a relative time ("3 minutes ago"), %2$s a clock time -->
     <string name="bookmarks_when">%1$s, %2$s</string>
+    <!-- In place of the relative time for a bookmark made less than a minute ago -->
+    <string name="bookmarks_just_now">Just now</string>
     <!-- The row after one press on its menu: a second press removes it -->
     <string name="bookmarks_remove_confirm">Remove this mark — tap again</string>
     <string name="bookmarks_cd_remove">Remove this mark</string>
