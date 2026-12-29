@@ -351,7 +351,7 @@
     <string name="server_untitled">Untitled</string>
     <string name="server_part_numbered">Part %1$d</string>
     <!-- %1$d is an HTTP status code -->
-    <string name="server_answered">The server answered %1$d.</string>
+    <string name="server_answered">The server had a problem. Try again later (error %1$d).</string>
     <string name="server_unreachable">The server could not be reached.</string>
     <!-- The address reached a web page of some other kind. Audiobookshelf is the name of the server software; leave it as it is -->
     <string name="server_not_audiobookshelf">That address answered with something that is not Audiobookshelf.</string>
@@ -379,7 +379,7 @@
     <string name="download_nowhere">There is nowhere on this phone to put it.</string>
     <string name="download_file_gone">The server no longer has that file.</string>
     <!-- %1$d is an HTTP status code -->
-    <string name="download_server_answered">The server answered %1$d.</string>
+    <string name="download_server_answered">The server could not send this. Try again later (error %1$d).</string>
     <string name="download_unfinished">That chapter did not finish downloading.</string>
     <string name="download_not_saved">The download could not be saved.</string>
     <!-- Said when a download has given up. %1$s is the book's title -->
@@ -496,7 +496,7 @@
     <string name="librivox_found_none">Nothing found. LibriVox matches the start of a title, or an author\'s surname.</string>
     <string name="librivox_adding">Adding \"%1$s\"…</string>
     <string name="librivox_unreachable">LibriVox could not be reached.</string>
-    <string name="librivox_answered">LibriVox answered %1$d.</string>
+    <string name="librivox_answered">LibriVox had a problem. Try again later (error %1$d).</string>
     <string name="librivox_unreadable">LibriVox sent something this app could not read.</string>
     <string name="librivox_book_empty">LibriVox has no recordings listed for that book.</string>
     <string name="librivox_cannot_play">This book could not be played. A LibriVox book plays from the internet until it is downloaded: check the connection and try again.</string>
