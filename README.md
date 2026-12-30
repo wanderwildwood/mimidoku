@@ -1,116 +1,43 @@
-# 耳読 mimidoku — Audio Reader
+<img src="screenshots/icon-512.png" width="96" alt="">
 
-Audio Reader is an audiobook player for the Mudita Kompakt, written from scratch. Choose a folder and that is the library; chapters are read from the files' own marks, with bookmarks, notes that can be saved as Markdown, a sleep timer, playback speed and your place kept in every book. It can also read the library of an Audiobookshelf server you run, or the audiobooks in a folder of your Nextcloud, and, if you turn it on, find and play LibriVox's free public-domain audiobooks. GPL-3.0-only.
+# Audio Reader
 
-*Mimidoku* is 耳読, "ear reading" — a Japanese coinage for taking in books by ear rather than by
-eye. It names what the reader is doing rather than the machine doing it.
+An audiobook player: choose a folder and that is your library. For the [Mudita Kompakt](https://mudita.com/products/kompakt/) and other E Ink devices with Android 9 or later.
 
-This is not a fork. The four apps that came before it were forks of other people's work, which is a
-fine way to build something and a poor way to own it. This one starts empty and takes on only what
-it needs: [Media3](https://developer.android.com/media/media3) for playback, which is the part
-nobody should write twice.
+| | | | |
+|---|---|---|---|
+| ![The library](screenshots/1-library.png) | ![The player](screenshots/2-player.png) | ![The chapter list](screenshots/3-chapters.png) | ![Settings](screenshots/4-settings.png) |
 
-| | |
-|---|---|
-| ![The library, which is just the folders on the card](screenshots/1-library.png) | ![Playing, with the controls a thumb can find](screenshots/2-player.png) |
-| ![The chapter list](screenshots/3-chapters.png) | ![Settings](screenshots/4-settings.png) |
+## Features
 
-## State
+- **Your folders:** books, authors and series are read from how you filed them.
+- **Your place:** kept in every book, with chapters from the files' own marks.
+- **Listening:** playback speed and a sleep timer you can shake to extend.
+- **Notes:** bookmarks and notes, saved as Markdown if you like.
+- **Your server:** read from Audiobookshelf or a Nextcloud folder.
+- **Free books:** turn on LibriVox to find and play public-domain audiobooks.
+- **With other apps:** show the book in Glance, or open it from Shelf.
 
-It plays. The order of work was deliberate — the parts that are hard to get right and invisible
-when they work came first, and the screens came last — and all of it is now in place.
+Everything it does, in detail: [the guide](docs/GUIDE.md).
 
-- [x] Playback service — Media3 session, speech audio attributes, audio focus, pause on unplug
-- [x] Reading a folder of books through the document tree
-- [x] Remembering where you were
-- [x] The screens — library, shelf, player, search, bookmarks, settings
+## Install
 
-The library is read through the storage access framework rather than from a path, so it works on
-a card without asking for permission to read everything on the phone. A folder holding audio is a
-book, a folder holding folders is a shelf, and a file loose on a shelf is a book of its own, so a
-folder of folders is books and a folder of folders of folders is authors holding books. A book
-filed deeper than that -- under a series folder, say -- is followed down rather than lost.
+Download [mimidoku.apk](https://github.com/wanderwildwood/mimidoku/releases/latest/download/mimidoku.apk) and open it on the phone. For updates, use [InkWell](https://github.com/kongeskog/inkwell) or [Obtainium](https://github.com/ImranR98/Obtainium).
 
-The one thing a folder cannot say is what it is: numbered files in a folder are one book's
-chapters to one reader and one-file books to the next, and the folder above them is an author to
-one library and a book to another. So that is asked rather than guessed at -- authors, books, or
-one book -- once, when the folder is added, and it can be answered again by pressing the folder's
-row. Every row says what the scan made of that folder, which is the first thing worth knowing
-when a book has not turned up.
+## Privacy
 
-A book that arrives as one long recording is read for the chapter marks inside it -- an mp3's own
-chapter frames, an m4b's chapter list -- so thirteen hours still opens as a list of chapters rather
-than as one bar to drag.
+No analytics and no crash reports. The app goes online only for your own server or Nextcloud, and for LibriVox and the Internet Archive if you turn LibriVox on. The full list is in the [privacy policy](PRIVACY.md).
 
-An author is one shelf however the files spell the name: the folder you filed the books in names
-the shelf, whatever the files' tags say, and "Basil Moor", "basil moor " and a server's
-"Basil Moor," are one person. The same book twice -- one title by one author at one
-length -- is listed once. **Recent**, above the shelves, lists the books lately played.
-With an Audiobookshelf server or a Nextcloud folder, a swipe down at the top of the library reads its catalog again.
+## Building
 
-With Home signed in to a Nextcloud, Settings → Nextcloud folder offers **Use the phone's Nextcloud
-account**, so the address and an app password need not be typed again. The password stays with
-Home; when Home signs out, this app is signed out too, and **Stop using it** goes back to its own
-sign-in.
+```
+./gradlew assembleRelease
+```
 
-Sleep timer -- by hand, or on its own between two hours you set -- playback speed, chapter
-list, bookmarks, and a shake to keep the timer going.
+Without a signing key of your own in `signing/`, the APK comes out unsigned.
 
-**More -> Note at this place** pauses the book, marks where you are and opens a box to write in, or
-to speak into with a keyboard that has a microphone. On a book's bookmarks page, **Save notes as
-Markdown** writes its marks and notes to one file you choose, by chapter and time, for Obsidian or
-any other notes app.
+## Credits and license
 
-An m4b opened from another app -- "Open with" in a file manager -- is read as a book of its own,
-with the chapters inside it. It opens paused, at the place you stopped if you opened it before. It stays off the
-shelves, which are the folders you granted. Other audio is left to a music player.
+Written from scratch. Playback by [Media3](https://developer.android.com/media/media3); Media3, AndroidX, Compose and Room are Apache-2.0. The Lato typeface is under the SIL Open Font License 1.1 (`LICENSES/OFL-1.1.txt`). Free audiobooks are read by [LibriVox](https://librivox.org) volunteers.
 
-With [Glance](https://github.com/wanderwildwood/hitome) installed, and Settings → **Show the book
-being read in Glance** turned on, the book being read or paused shows on its lock-screen panel -- "The Willow Road · Chapter 2", or the time left in a book with
-no chapters -- and nothing once playback stops. It is off to begin with, since the app's own strip on the
-lock screen, or the phone's own player, already shows the book.
-
-With [Shelf](https://github.com/wanderwildwood/shoka) installed, a book's page there shows
-**Listen** when this library has a recording of it, matched by title and author, and opens it
-here. Shelf can ask only about one book at a time; no other app can ask at all.
-
-Released.
-
-## Getting it, and keeping it
-
-Download <https://github.com/wanderwildwood/mimidoku/releases/latest/download/mimidoku.apk> and
-sideload it. That address always points at the newest release, and every release publishes a
-`.sha256` beside the APK if you would rather check than trust.
-
-For updates without doing this by hand, add this repository to
-[Obtainium](https://github.com/ImranR98/Obtainium):
-
-    https://github.com/wanderwildwood/mimidoku
-
-It will offer each new release as it appears. **The application id is settled** — updates
-install over what you have, keeping your settings and anything the app has stored.
-
-Questions, ideas, or just saying hello: the wander the dev Discord, <https://discord.gg/UMW8yJg7dQ>
-
-## License
-
-GPL-3.0-only. See [LICENSE](LICENSE).
-
-Copyright (C) 2026 wander wildwood
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU
-General Public License, version 3, as published by the Free Software Foundation.
-
-This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without
-even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
-General Public License for more details.
-
-Version 3 only, not "or later": nothing here can be moved onto a license that has not been written
-yet.
-
-The first of these apps whose license was a decision rather than an inheritance, and now the
-default for the rest. Nothing forced it — not a fork, and every dependency is permissive: AndroidX,
-Compose, Media3 and Room are all Apache-2.0. Copyleft anyway, because the alternative lets someone
-ship this code closed with whatever they care to add to it, and nothing has to come back.
-
-Lato keeps its own license — SIL Open Font License 1.1, `LICENSES/OFL-1.1.txt`.
+[GPL-3.0-only](LICENSE). Questions and ideas: [Discord](https://discord.gg/UMW8yJg7dQ).
