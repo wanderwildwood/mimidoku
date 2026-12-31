@@ -1,0 +1,504 @@
+<resources>
+    <!-- The launcher label. Internally the project is mimidoku, 耳読 - reading by ear. -->
+    <string name="app_name">Audio Reader</string>
+    <!-- A chapter the file gave no name, or only its number. -->
+    <string name="chapter_numbered">Kapitel %1$d</string>
+
+    <!-- ============================================================ -->
+    <!-- Shared: icon descriptions read aloud by a screen reader, used on several screens -->
+    <string name="cd_back">Zurück</string>
+    <!-- The cross that closes a screen (verb) -->
+    <string name="cd_close">Schließen</string>
+    <!-- The play button (verb) -->
+    <string name="cd_play">Abspielen</string>
+    <!-- The pause button (verb) -->
+    <string name="cd_pause">Pause</string>
+
+    <!-- ============================================================ -->
+    <!-- Library: the first screen, a shelf of books, and fetching a book from a server -->
+    <string name="library_title">Bibliothek</string>
+    <string name="library_cd_search">Wonach suchst du?</string>
+    <string name="library_cd_settings">Einstellungen</string>
+    <string name="library_scanning">Bibliothek wird durchsucht…</string>
+    <!-- Above the shelves while a chosen audiobook folder cannot be opened -->
+    <string name="library_folder_unreadable">Ein Hörbuchordner kann nicht gelesen werden. Wähle den Ordner erneut unter Einstellungen, Hörbuchordner.</string>
+    <!-- One line above the shelves after a swipe down on the library's first page, with a server -->
+    <string name="library_pull_checking">Server wird geprüft…</string>
+    <string name="library_pull_done">Auf dem neuesten Stand</string>
+    <string name="settings_unhide">Entfernte Bücher wieder anzeigen</string>
+    <plurals name="settings_unhide_count">
+        <item quantity="one">%d Buch ist nicht im Regal</item>
+        <item quantity="other">%d Bücher sind nicht im Regal</item>
+    </plurals>
+    <string name="library_recent">Kürzlich</string>
+    <string name="library_no_books">Noch keine Bücher</string>
+    <string name="library_empty">Hier sind noch keine Bücher. Wähle den Ordner, in dem deine Hörbücher liegen, oder verbinde einen Audiobookshelf-Server oder einen eigenen Nextcloud-Ordner, und sie werden hier aufgeführt. Mit aktiviertem LibriVox unter Einstellungen findet die Suche auch freie Hörbücher aus der Public Domain.</string>
+    <string name="library_empty_folder">Ordner wählen</string>
+    <string name="library_empty_server">Server verbinden</string>
+    <string name="library_empty_nextcloud">Nextcloud-Ordner verbinden</string>
+    <string name="shelf_empty">Auf diesem Regal sind keine Bücher. Sie wurden vielleicht alle entfernt.</string>
+    <string name="shelf_empty_back">Zurück zur Bibliothek</string>
+    <string name="bookmarks_empty">Noch keine Lesezeichen in diesem Buch. Ein Lesezeichen merkt sich eine Stelle, damit du dorthin zurückkehren kannst.</string>
+    <string name="bookmarks_empty_add">Diese Stelle als Lesezeichen merken</string>
+    <string name="search_hint">Titel und Autoren suchen</string>
+    <string name="search_none">Keine Bücher passen zu „%1$s“</string>
+    <string name="library_finished">Beendet</string>
+    <string name="now_playing_hours">Noch %1$d h %2$d min</string>
+    <string name="now_playing_minutes">Noch %1$d min</string>
+    <!-- Shelf headings for books whose files do not say who wrote them, their genre or their status -->
+    <string name="library_no_author">Kein Autor</string>
+    <string name="library_no_genre">Kein Genre</string>
+    <string name="library_no_status">Kein Status</string>
+    <!-- Shelf headings when the library is grouped by status: books never played, and books played at least once -->
+    <string name="library_not_started">Nicht begonnen</string>
+    <string name="library_started">Begonnen</string>
+    <!-- On a book row: the book is on the server and has not been downloaded -->
+    <string name="library_not_on_phone">Nicht auf diesem Telefon</string>
+    <!-- On a book row: how far into the book the reader is. %1$d is a whole number from 0 to 100 -->
+    <string name="library_percent">%1$d%%</string>
+    <!-- On a book row while it downloads -->
+    <string name="library_keeping">Wird heruntergeladen…</string>
+    <!-- On a book row while it downloads. %1$d is a whole number from 0 to 100 -->
+    <string name="library_keeping_progress">Wird heruntergeladen — %1$d%%</string>
+    <!-- Dialog asking to download a book. %1$s is the book's title -->
+    <string name="library_keep_title">„%1$s“ auf dieses Telefon herunterladen?</string>
+    <!-- The button that confirms the download (verb) -->
+    <string name="library_keep_action">Herunterladen</string>
+    <!-- On a book row after its download failed, until it is tried again -->
+    <string name="library_download_failed">Download fehlgeschlagen — zum erneuten Versuch tippen</string>
+    <!-- Said once a download has finished. %1$s is the book's title -->
+    <string name="library_kept">„%1$s“ ist auf diesem Telefon.</string>
+
+    <!-- Library view: what the shelves are grouped by -->
+    <string name="shelving_author">Autor</string>
+    <string name="shelving_genre">Genre</string>
+    <!-- Whether a book has been started or not (noun) -->
+    <string name="shelving_status">Status</string>
+
+    <!-- ============================================================ -->
+    <!-- Playback screen -->
+    <string name="player_cd_sleep_timer">Einschlaftimer</string>
+    <string name="player_cd_volume_boost">Lautstärkeverstärkung</string>
+    <string name="player_cd_speed">Wiedergabegeschwindigkeit</string>
+    <string name="player_cd_skip_silence">Stille überspringen</string>
+    <string name="player_cd_more">Mehr</string>
+    <string name="player_tool_close">Schließen</string>
+    <plurals name="player_cd_sleep_timer_set">
+        <item quantity="one">Einschlaftimer, %d Minute eingestellt</item>
+        <item quantity="other">Einschlaftimer, %d Minuten eingestellt</item>
+    </plurals>
+    <string name="player_length_unknown">--:--</string>
+    <string name="player_tool_sleep">Schlafen</string>
+    <string name="player_tool_speed">Tempo</string>
+    <string name="player_tool_bookmarks">Marken</string>
+    <string name="player_tool_lock">Sperren</string>
+    <string name="player_tool_unlock">Entsperren</string>
+    <string name="player_tool_more">Mehr</string>
+    <string name="player_more_title">Mehr</string>
+    <string name="player_state_on">An</string>
+    <string name="player_state_off">Aus</string>
+    <string name="player_cd_bookmarks">Lesezeichen</string>
+    <string name="player_cd_unlock">Bedienelemente entsperren</string>
+    <string name="player_cd_lock">Bedienelemente sperren</string>
+    <!-- The mark beside the chapter name that opens the list of chapters -->
+    <string name="player_cd_chapters">Kapitel</string>
+    <string name="player_cd_previous_chapter">Vorheriges Kapitel</string>
+    <string name="player_cd_next_chapter">Nächstes Kapitel</string>
+    <!-- The skip-back button. The English says "seconds" even for one, as the app always has -->
+    <plurals name="player_cd_back_seconds">
+        <item quantity="one">%1$d Sekunden zurück</item>
+        <item quantity="other">%1$d Sekunden zurück</item>
+    </plurals>
+    <!-- The skip-forward button ("on" as in onwards). The English says "seconds" even for one -->
+    <plurals name="player_cd_on_seconds">
+        <item quantity="one">%1$d Sekunden vor</item>
+        <item quantity="other">%1$d Sekunden vor</item>
+    </plurals>
+    <!-- The small label under the two skip buttons: a number of seconds, abbreviated -->
+    <string name="player_skip_label">%1$ds</string>
+
+    <!-- Playback screen: the short line that says what a press just did -->
+    <string name="player_volume_boost_on">Lautstärkeverstärkung an</string>
+    <string name="player_volume_boost_off">Lautstärkeverstärkung aus</string>
+    <string name="player_skip_silence_on">Stille überspringen an</string>
+    <string name="player_skip_silence_off">Stille überspringen aus</string>
+    <string name="player_controls_locked">Bedienelemente gesperrt</string>
+    <string name="player_controls_unlocked">Bedienelemente entsperrt</string>
+    <string name="sleep_timer_on">Einschlaftimer an</string>
+    <string name="sleep_timer_off">Einschlaftimer aus</string>
+    <string name="sleep_timer_ended">Einschlaftimer beendet</string>
+    <!-- A shake or a headset button put the timer back to full -->
+    <string name="sleep_timer_restarted">Einschlaftimer neu gestartet</string>
+
+    <!-- ============================================================ -->
+    <!-- Bookmarks -->
+    <!-- Screen title (noun) -->
+    <string name="bookmarks_title">Lesezeichen</string>
+    <string name="bookmarks_cd_add">Diese Stelle merken</string>
+    <!-- When a bookmark was made. %1$s is a relative time ("3 minutes ago"), %2$s a clock time -->
+    <string name="bookmarks_when">%1$s, %2$s</string>
+    <!-- In place of the relative time for a bookmark made less than a minute ago -->
+    <string name="bookmarks_just_now">Gerade eben</string>
+    <!-- The row after one press on its menu: a second press removes it -->
+    <string name="bookmarks_remove_confirm">Diese Marke entfernen — noch einmal tippen</string>
+    <string name="bookmarks_cd_remove">Diese Marke entfernen</string>
+    <string name="bookmarks_cd_more">Diese Marke benennen, mit Notiz versehen oder entfernen</string>
+    <string name="bookmarks_name">Name</string>
+    <string name="bookmarks_name_hint">Wo der Sturm beginnt</string>
+    <string name="bookmarks_save">Speichern</string>
+    <!-- The first row of the player's More box -->
+    <string name="player_note_here">Notiz an dieser Stelle</string>
+    <!-- %1$s is the time in the book, as 1:12:45 -->
+    <string name="note_title">Notiz bei %1$s</string>
+    <string name="note_hint">Tippe, oder sprich, wenn deine Tastatur ein Mikrofon hat</string>
+    <string name="note_write">Notiz schreiben</string>
+    <string name="note_change">Notiz lesen oder ändern</string>
+    <!-- Shown for a moment on the player -->
+    <string name="note_kept">Notiz gespeichert</string>
+    <!-- Row above the marks; Markdown is a kind of plain text file -->
+    <string name="notes_save">Notizen als Markdown speichern</string>
+    <string name="notes_saved">Notizen gespeichert.</string>
+    <string name="notes_not_saved">Die Notizen konnten nicht gespeichert werden.</string>
+    <string name="bookmarks_named_line">%1$s · %2$s</string>
+    <!-- A bookmark the sleep timer made, not the reader -->
+    <string name="bookmarks_cd_automatic">Automatisch markiert</string>
+
+    <!-- ============================================================ -->
+    <!-- Settings -->
+    <string name="settings_title">Einstellungen</string>
+    <string name="settings_cd_about">Über</string>
+    <string name="settings_folders">Hörbuchordner</string>
+    <string name="settings_folders_none">Noch keine gewählt</string>
+    <plurals name="settings_folders_count">
+        <item quantity="one">%1$d Ordner</item>
+        <item quantity="other">%1$d Ordner</item>
+    </plurals>
+    <string name="settings_server">Audiobookshelf-Server</string>
+    <!-- %1$d books downloaded out of %2$d on the server -->
+    <string name="settings_server_kept">%1$d von %2$d auf diesem Telefon</string>
+    <!-- No server has been set up -->
+    <string name="settings_server_none">Keiner</string>
+    <string name="settings_library_view">Bibliotheksansicht</string>
+    <!-- How far the skip buttons move (noun) -->
+    <string name="settings_skip_amount">Sprungweite</string>
+    <!-- How far playback steps back when it resumes after a pause -->
+    <string name="settings_auto_rewind">Automatisch zurückspulen</string>
+    <string name="settings_sleep_duration">Dauer des Einschlaftimers</string>
+    <!-- How hard the phone has to be shaken to restart the sleep timer -->
+    <string name="settings_shake">Schüttelempfindlichkeit</string>
+    <!-- A soft chime when a shake or a headset button restarts the sleep timer while the book is fading out -->
+    <string name="settings_sleep_chime">Ton, wenn der Timer neu startet</string>
+    <string name="settings_sleep_chime_note">Ein leiser Ton, wenn ein Schütteln oder eine Headset-Taste den Timer neu startet, während das Buch ausblendet</string>
+    <string name="settings_auto_sleep">Automatischer Einschlaftimer</string>
+    <!-- The start and end of the nightly hours the sleep timer turns itself on in -->
+    <string name="settings_starts_at">Beginnt um</string>
+    <string name="settings_ends_at">Endet um</string>
+    <string name="settings_playback_speed">Wiedergabegeschwindigkeit</string>
+    <string name="settings_save_places">Stellen und Lesezeichen speichern</string>
+    <string name="settings_save_places_note">Speichert, wo du in jedem begonnenen Buch bist, sowie deine Lesezeichen und Notizen, in eine von dir gewählte Datei. Nicht gespeichert werden: die Bücher selbst und die Einstellungen auf dieser Seite.</string>
+    <string name="settings_restore_places">Stellen und Lesezeichen wiederherstellen</string>
+    <string name="settings_restore_places_note">Bücher werden über ihren Ordner oder über Titel und Autor gefunden. Füge zuerst deine Hörbuchordner hinzu.</string>
+    <string name="settings_restore_places_armed">Wiederherstellen — Stelle und Lesezeichen jedes Buchs in der Datei werden durch die der Datei ersetzt; zum Auswählen noch einmal tippen</string>
+    <string name="places_saved">Stellen und Lesezeichen gespeichert.</string>
+    <string name="places_not_saved">Die Sicherung konnte nicht geschrieben werden.</string>
+    <!-- %1$d books whose place or bookmarks were restored -->
+    <plurals name="places_restored">
+        <item quantity="one">Wiederhergestellt. %1$d Buch.</item>
+        <item quantity="other">Wiederhergestellt. %1$d Bücher.</item>
+    </plurals>
+    <!-- Added after places_restored: %1$d books in the file that are not in the library -->
+    <plurals name="places_not_found">
+        <item quantity="one">%1$d Buch in der Datei ist nicht in deiner Bibliothek und wurde deshalb ausgelassen. Füge seinen Ordner hinzu und stelle erneut wieder her.</item>
+        <item quantity="other">%1$d Bücher in der Datei sind nicht in deiner Bibliothek und wurden deshalb ausgelassen. Füge ihre Ordner hinzu und stelle erneut wieder her.</item>
+    </plurals>
+    <string name="places_not_ours">Diese Datei ist keine Sicherung aus dieser App. Nichts wurde geändert.</string>
+    <string name="places_newer">Diese Sicherung wurde von einer neueren Version dieser App erstellt. Aktualisiere die App und versuche es erneut. Nichts wurde geändert.</string>
+    <string name="places_damaged">Diese Sicherung ist beschädigt und wurde deshalb nicht verwendet. Nichts wurde geändert.</string>
+    <string name="places_unreadable">Diese Datei konnte nicht gelesen werden. Nichts wurde geändert.</string>
+    <!-- A speed such as 1.5x: %1$d is the whole part, %2$d the tenths -->
+    <string name="settings_speed_value">%1$d.%2$dx</string>
+    <!-- The English says "seconds" and "minutes" even for one, as the app always has -->
+    <plurals name="settings_seconds">
+        <item quantity="one">%1$d Sekunden</item>
+        <item quantity="other">%1$d Sekunden</item>
+    </plurals>
+    <plurals name="settings_minutes">
+        <item quantity="one">%1$d Minuten</item>
+        <item quantity="other">%1$d Minuten</item>
+    </plurals>
+
+    <!-- Shake sensitivity levels. "High" means the least shaking is needed -->
+    <string name="shake_off">Aus</string>
+    <string name="shake_low">Niedrig</string>
+    <string name="shake_medium">Mittel</string>
+    <string name="shake_high">Hoch</string>
+
+    <!-- ============================================================ -->
+    <!-- Dialogs -->
+    <!-- The minus and plus beside a number being set -->
+    <string name="dialog_cd_less">Weniger</string>
+    <string name="dialog_cd_more">Mehr</string>
+    <string name="dialog_cancel">Abbrechen</string>
+    <string name="dialog_back">Zurück</string>
+    <!-- Confirms a number (verb) -->
+    <string name="dialog_set">Setzen</string>
+    <string name="dialog_ok">OK</string>
+
+    <!-- About dialog. Keep the names of the app, typeface, icon set and licences as they are -->
+    <!-- %1$s is the version number -->
+    <string name="about_version">Audio Reader %1$s</string>
+    <!-- The donation link label, beside a drawing of a llama. A fixed phrase: a verb and an object -->
+    <string name="about_feed_the_llamas">Feed the llamas</string>
+    <!-- Button that closes the About dialog -->
+    <string name="about_what">Ein Hörbuch-Player, der sich in jedem Buch deine Stelle merkt, mit Kapiteln, Lesezeichen, einem Einschlaftimer und Wiedergabegeschwindigkeit. Er liest einen Ordner auf dem Telefon, einen Audiobookshelf-Server oder einen eigenen Nextcloud-Ordner und findet, wenn du es einschaltest, freie Hörbücher aus der Public Domain von LibriVox.</string>
+    <string name="about_privacy_heading">Datenschutz</string>
+    <string name="about_privacy">Deine Bücher, Lesezeichen, Notizen und deine Stelle in jedem Buch bleiben auf diesem Telefon. Die App geht nur dann online, wenn du einen Audiobookshelf-Server oder einen eigenen Nextcloud-Ordner einrichtest oder LibriVox einschaltest, und auch dann nur dorthin. Dein Server wird nach seinen Büchern und den von dir gewählten gefragt; ihm wird nie gesagt, wo du in einem Buch bist. Mit aktiviertem LibriVox geht, was du in die Suche tippst, an dessen Katalog (librivox.org), und seine Bücher werden vom Internet Archive (archive.org) abgespielt oder heruntergeladen. Sie sehen die Internetadresse dieses Telefons, wie jede Website, und nichts anderes über dich. Adresse und Schlüssel oder App-Passwort werden auf diesem Telefon verschlüsselt aufbewahrt. Ein Server im Heimnetz nutzt unverschlüsseltes http. An den Hersteller der App wird nichts gesendet. Es gibt keine Werbung, keine Analysen und keine Verfolgung. Glance erhält, wenn du es erlaubst, den Titel des spielenden Buchs. Shelf kann, wenn es installiert ist, nach Titel und Autor fragen, ob die Bibliothek ein Buch hat. „Feed the llamas“ unter Über öffnet eine Spenden-Seite (square.link) im Browser, nur wenn du darauf tippst. Die App sendet nichts dorthin; wenn du spendest, wird die Zahlung auf dieser Seite von Square abgewickelt, nicht von dieser App.</string>
+    <string name="about_privacy_lockscreen">Die Sperrbildschirm-Bedienelemente nutzen, wenn du sie einschaltest, einen Bedienungshilfen-Dienst, der nur den Sperrbildschirm liest.</string>
+    <string name="about_terms_heading">Bedingungen</string>
+    <string name="about_terms">Diese App ist freie Software unter der GNU General Public License, nur Version 3. Sie kommt ohne Gewährleistung: Nutzung auf eigenes Risiko. Das Löschen von Audiodateien lässt sich nicht rückgängig machen. Eine Spende über „Feed the llamas“ ist freiwillig und schaltet nichts frei: Die App ist mit und ohne Spende gleich.</string>
+    <string name="about_close">Schließen</string>
+
+    <!-- ============================================================ -->
+    <!-- Audiobook folders -->
+    <string name="folders_title">Hörbuchordner</string>
+    <!-- Reads the folders again now (verb) -->
+    <string name="folders_scan_now">Jetzt scannen</string>
+    <!-- Adds a folder (verb) -->
+    <string name="folders_add">Hinzufügen</string>
+    <string name="folders_stop_confirm">Diesen Ordner nicht mehr lesen — noch einmal tippen</string>
+    <string name="folders_stop_note">Deine Dateien werden nicht gelöscht.</string>
+    <string name="folders_cd_stop_reading">Diesen Ordner nicht mehr lesen</string>
+    <!-- What a scan found a folder to be -->
+    <string name="folders_shape_authors_then_books">Autoren, dann Bücher</string>
+    <string name="folders_shape_books">Bücher</string>
+    <string name="folders_shape_one_book">Ein Buch</string>
+    <string name="folders_shape_none">Keine Bücher gefunden</string>
+    <!-- A chosen folder that cannot be opened now (memory card out, folder moved or deleted); one short line, its books are kept -->
+    <string name="folders_shape_unreadable">Nicht gefunden. Erneut hinzufügen</string>
+    <!-- Dialog asking what a folder holds; the answers follow it -->
+    <string name="folders_holds_title">Dieser Ordner enthält</string>
+    <string name="reading_authors">Autoren</string>
+    <string name="reading_books">Bücher</string>
+    <string name="reading_one_book">Ein Buch</string>
+
+    <!-- ============================================================ -->
+    <!-- Audiobook server (Audiobookshelf) -->
+    <string name="server_title">Audiobookshelf-Server</string>
+    <string name="settings_nextcloud">Nextcloud-Ordner</string>
+    <string name="nextcloud_title">Nextcloud-Ordner</string>
+    <string name="nextcloud_intro">Listet die Hörbücher in einem Ordner deiner Nextcloud neben denen auf diesem Telefon auf. Die App meldet sich mit einem App-Passwort an, liest den Ordner und lädt nur die von dir gewählten Bücher herunter, jedes vollständig, bevor es abgespielt wird. Nichts anderes wird gesendet, und Nextcloud wird nie gesagt, wo du in einem Buch bist.</string>
+    <string name="nextcloud_login">Anmeldename</string>
+    <string name="nextcloud_password">App-Passwort</string>
+    <string name="nextcloud_password_again">App-Passwort (zur erneuten Verbindung noch einmal eingeben)</string>
+    <string name="nextcloud_show">Anzeigen</string>
+    <string name="nextcloud_hide">Verbergen</string>
+    <string name="nextcloud_folder">Ordner</string>
+    <string name="nextcloud_folder_example">Hörbücher</string>
+    <string name="nextcloud_incomplete_why">Fülle zuerst Adresse, Anmeldename und App-Passwort aus.</string>
+    <string name="nextcloud_plain_http_why">Diese Adresse ist unverschlüsseltes http und nicht in deinem Heimnetz. Wer zwischen dir und Nextcloud sitzt, kann das Passwort und das Audio lesen. Nutze eine https-Adresse oder tippe erneut auf Verbinden, um trotzdem fortzufahren.</string>
+    <string name="nextcloud_password_note">Ein App-Passwort wird in Nextcloud unter Persönliche Einstellungen, Sicherheit, Geräte und Sitzungen erstellt und kann dort jederzeit widerrufen werden. Es wird auf diesem Telefon aufbewahrt, verschlüsselt mit einem Schlüssel, der es nie verlässt.</string>
+    <string name="nextcloud_folder_note">Jeder Ordner mit Audiodateien darin ist ein Buch, benannt nach dem Ordner und als Autor unter dem übergeordneten Ordner einsortiert (Hörbücher/Autor/Titel). Eine einzelne Audiodatei im Ordner ist ein Buch aus einer Datei. Lass den Ordner leer, um alle deine Dateien zu durchsuchen.</string>
+    <string name="nextcloud_forget">Diesen Nextcloud-Ordner vergessen</string>
+    <string name="nextcloud_forget_confirm">Diesen Nextcloud-Ordner vergessen — seine Bücher und Downloads gehen verloren; noch einmal tippen</string>
+    <string name="nextcloud_refused">Nextcloud hat diesen Anmeldenamen und dieses App-Passwort nicht akzeptiert.</string>
+    <string name="nextcloud_no_folder">In deinen Dateien gibt es keinen Ordner namens „%1$s“.</string>
+    <string name="nextcloud_not_nextcloud">Diese Adresse antwortete mit etwas, das nicht Nextcloud ist.</string>
+    <string name="nextcloud_reading">Ordner wird gelesen…</string>
+    <!-- Home's Nextcloud account (shared-homeaccount): the same words in every app that uses it. -->
+    <string name="home_account_use">Das Nextcloud-Konto des Telefons verwenden</string>
+    <!-- %1$s is the user, %2$s the server without https:// -->
+    <string name="home_account_in_use">%1$s auf %2$s, von Home.</string>
+    <string name="home_account_stop">Nicht mehr verwenden</string>
+    <!-- %1$s is home_account_kept -->
+    <string name="home_account_signed_out">Home ist bei Nextcloud abgemeldet, also auch diese App. Deine %1$s bleiben auf dem Telefon.</string>
+    <string name="home_account_kept">heruntergeladenen Bücher</string>
+    <plurals name="nextcloud_books_in_folder">
+        <item quantity="one">%d Buch im Ordner.</item>
+        <item quantity="other">%d Bücher im Ordner.</item>
+    </plurals>
+    <string name="server_intro">Verbindet sich mit einem Audiobookshelf-Server, den du selbst betreibst, unter der Adresse unten. Die App sendet ihm den eingefügten Schlüssel und fragt nach seiner Bücherliste; sie lädt nur die von dir gewählten Bücher herunter. Nichts anderes wird gesendet, und dem Server wird nie gesagt, wo du in einem Buch bist.</string>
+    <string name="server_busy_why">Warte: Der Server wird gerade gelesen.</string>
+    <string name="server_incomplete_why">Fülle zuerst Adresse und Schlüssel aus.</string>
+    <string name="server_sync_now">Jetzt synchronisieren</string>
+    <!-- Field label: the server's address -->
+    <string name="server_address">Adresse</string>
+    <string name="server_api_key">API-Schlüssel</string>
+    <string name="server_connect">Verbinden</string>
+    <string name="server_connect_again">Erneut verbinden</string>
+    <plurals name="server_books_on_server">
+        <item quantity="one">%1$d Buch auf dem Server</item>
+        <item quantity="other">%1$d Bücher auf dem Server</item>
+    </plurals>
+    <!-- Heading over the books that have been downloaded -->
+    <string name="server_on_this_phone">Auf diesem Telefon</string>
+    <string name="server_key_note">Ein Schlüssel wird auf dem Server unter Benutzer erstellt und kann dort jederzeit widerrufen werden. Er wird auf diesem Telefon aufbewahrt, verschlüsselt mit einem Schlüssel, der es nie verlässt, und es ist nicht dein Passwort. Ein Server zu Hause nutzt unverschlüsseltes http, was diese App erlaubt und was bedeutet, dass jeder andere in deinem Netzwerk den Schlüssel und das Audio lesen kann; ein von außerhalb des Hauses erreichbarer Server braucht stattdessen eine https-Adresse.</string>
+    <string name="server_privacy_note">Wo du in einem Buch bist, bleibt auf diesem Telefon. Dem Server wird es nie gesagt, und er sagt es dieser App nie.</string>
+    <string name="server_cd_give_back">Dieses Buch von diesem Telefon entfernen</string>
+    <!-- The row after one press: a second press forgets the server -->
+    <string name="server_forget_confirm">Diesen Server vergessen — seine Bücher und Downloads gehen verloren; noch einmal tippen</string>
+    <string name="server_forget">Diesen Server vergessen</string>
+    <string name="server_asking">Der Server wird gefragt, was er hat…</string>
+    <string name="server_no_book_library">Dieser Server hat keine Bücherbibliothek.</string>
+    <string name="server_forgotten">Vergessen.</string>
+    <!-- While the server's list of books is read. %1$d books read out of %2$d -->
+    <string name="server_reading_catalogue">Katalog wird gelesen — %1$d von %2$d</string>
+    <string name="server_library_empty">Diese Bibliothek ist leer.</string>
+    <!-- Shown as the server's status when asking it something fails -->
+    <string name="server_key_refused">Der Server hat diesen Schlüssel nicht akzeptiert.</string>
+    <string name="server_key_unusable">Dieser Schlüssel enthält ein Zeichen, das kein Schlüssel hat. Kopiere ihn erneut vom Server.</string>
+    <string name="server_no_such_thing">Der Server hat so etwas nicht.</string>
+    <!-- A server book with no title, and a file in it with no name. -->
+    <string name="server_untitled">Ohne Titel</string>
+    <string name="server_part_numbered">Teil %1$d</string>
+    <!-- %1$d is an HTTP status code -->
+    <string name="server_answered">Der Server hatte ein Problem. Versuche es später erneut (Fehler %1$d).</string>
+    <string name="server_unreachable">Der Server war nicht erreichbar.</string>
+    <!-- The address reached a web page of some other kind. Audiobookshelf is the name of the server software; leave it as it is -->
+    <string name="server_not_audiobookshelf">Diese Adresse antwortete mit etwas, das nicht Audiobookshelf ist.</string>
+    <!-- The result of reading the server's list of books -->
+    <plurals name="server_synced_books">
+        <item quantity="one">%1$d Buch.</item>
+        <item quantity="other">%1$d Bücher.</item>
+    </plurals>
+    <string name="server_synced_some">%1$d von %2$d Büchern gelesen; der Rest konnte diesmal nicht abgerufen werden und bleibt wie er war.</string>
+    <string name="server_stopped">Gestoppt. Nichts wurde geändert.</string>
+    <string name="server_cancel">Abbrechen</string>
+    <string name="server_plain_http_why">Diese Adresse ist unverschlüsseltes http und nicht in deinem Heimnetz. Wer zwischen dir und dem Server sitzt, kann den Schlüssel und das Audio lesen. Nutze eine https-Adresse oder tippe erneut auf Verbinden, um trotzdem fortzufahren.</string>
+    <!-- Dialog asking to delete a downloaded book. %1$s is the book's title -->
+    <string name="server_give_back_title">„%1$s“ von diesem Telefon entfernen? Es bleibt auf dem Server, und deine Stelle darin auch.</string>
+    <string name="server_give_back_action">Entfernen</string>
+    <!-- What a downloaded book takes up -->
+    <string name="server_size_gb">%1$.1f GB</string>
+    <string name="server_size_mb">%1$d MB</string>
+    <string name="server_size_kb">%1$d kB</string>
+    <string name="server_nothing_on_disk">nichts auf dem Speicher</string>
+
+    <!-- Downloading a book: what is said when it fails -->
+    <string name="download_not_on_server">Dieses Buch ist nicht auf einem Server.</string>
+    <string name="download_empty">Dieses Buch enthält nichts.</string>
+    <string name="download_nowhere">Auf diesem Telefon ist kein Platz, um es abzulegen.</string>
+    <string name="download_file_gone">Der Server hat diese Datei nicht mehr.</string>
+    <!-- %1$d is an HTTP status code -->
+    <string name="download_server_answered">Der Server konnte dies nicht senden. Versuche es später erneut (Fehler %1$d).</string>
+    <string name="download_unfinished">Dieses Kapitel wurde nicht fertig heruntergeladen.</string>
+    <string name="download_not_saved">Der Download konnte nicht gespeichert werden.</string>
+    <!-- Said when a download has given up. %1$s is the book's title -->
+    <string name="download_failed">„%1$s“ wurde nicht heruntergeladen.</string>
+    <!-- The line along the bottom while a book downloads. %1$s is the book's title -->
+    <string name="download_bar">„%1$s“ wird heruntergeladen</string>
+    <!-- Beside it: %1$d is a whole number from 0 to 100 -->
+    <string name="download_bar_progress">%1$d%%</string>
+    <!-- Dialog from that line. %1$s is the book's title -->
+    <string name="download_stop_title">„%1$s“ nicht mehr herunterladen?</string>
+
+    <!-- Downloading in the background: the notification's button, what is said when it is pressed (%1$s is the book's title), and the name of the notification category in Android's settings -->
+    <string name="keep_stop">Stoppen</string>
+    <string name="keep_stopped">„%1$s“ wird nicht mehr heruntergeladen.</string>
+    <string name="keep_channel">Downloads</string>
+    <!-- Settings row, shown only when the phone has a memory card: where books downloaded from the server are put. Books already downloaded stay where they are -->
+    <string name="settings_keep_on">Server-Bücher herunterladen auf</string>
+    <string name="settings_keep_on_phone">Dieses Telefon</string>
+    <string name="settings_keep_on_card">Speicherkarte</string>
+
+    <!-- Settings row for the optional lock-screen controls, which are turned on in Android's Accessibility settings -->
+    <string name="settings_lockscreen_controls">Sperrbildschirm-Bedienelemente</string>
+    <string name="settings_lockscreen_controls_on">An</string>
+    <string name="settings_lockscreen_controls_off">Aus — unter Bedienungshilfen einschalten</string>
+    <string name="settings_lockscreen_controls_system">Nicht nötig: Das Telefon zeigt seinen eigenen Player. Unter Bedienungshilfen ausschalten</string>
+    <!-- Settings switch: the book being read is handed to the Glance app for its lock-screen panel -->
+    <string name="settings_reading_on_lock_screen">Das gelesene Buch in Glance anzeigen</string>
+    <!-- The controls drawn on the lock screen -->
+    <string name="lockscreen_nothing_named">Audio Reader</string>
+    <string name="lockscreen_open_app">Audio Reader öffnen</string>
+    <string name="lockscreen_previous">Vorheriges Kapitel</string>
+    <string name="lockscreen_play_pause">Abspielen oder pausieren</string>
+    <string name="lockscreen_next">Nächstes Kapitel</string>
+    <string name="lockscreen_stop">Stoppen</string>
+    <!-- Shown in Android's Accessibility settings under this service -->
+    <string name="lockscreen_service_label">Audio Reader Sperrbildschirm-Bedienelemente</string>
+    <string name="lockscreen_service_description">Zeigt die Bedienelemente von Audio Reader auf dem Sperrbildschirm, während ein Buch läuft. Nur ein Bedienungshilfen-Dienst darf über dem Sperrbildschirm zeichnen, deshalb ist dies einer. Er hört nur auf den System-Sperrbildschirm und liest dort eine Sache: ob das PIN-Feld angezeigt wird, damit die Bedienelemente Platz machen können. Um auch für einen Anruf oder Wecker Platz zu machen, prüft er, ob ein Fenster einer anderen App über dem Sperrbildschirm liegt und ob ein Anruf klingelt oder läuft. Er liest keinen Text aus irgendeiner App, und nichts verlässt das Telefon.</string>
+
+    <!-- On Glance's lock-screen panel, beside the book -->
+    <string name="glance_playing">Läuft</string>
+    <string name="glance_paused">Pausiert</string>
+    <!-- On Glance's lock-screen panel: "The Long Walk · Chapter 4" -->
+    <string name="glance_chapter">%1$s · Kapitel %2$d</string>
+    <!-- On Glance's lock-screen panel, for a book with no chapters: "The Long Walk · 2:13:05 left" -->
+    <string name="glance_left">%1$s · noch %2$s</string>
+
+    <!-- An audiobook file opened from another app, such as a file manager -->
+    <string name="opened_file_unreadable">Diese Datei konnte nicht geöffnet werden</string>
+    <!-- Play pressed on a book whose audio files can no longer be read -->
+    <string name="player_cannot_open">Dieses Buch konnte nicht geöffnet werden. Seine Dateien wurden vielleicht verschoben oder gelöscht.</string>
+    <string name="opened_file_needs_access">Audio Reader braucht Zugriff auf Audiodateien, um diese zu öffnen</string>
+
+    <!-- Android 13+ keeps an app installed from a file out of Accessibility, notification access
+         and the default phone/texting roles until App info, then ⋮, then Allow restricted settings. -->
+    <string name="restricted_hint">Android blockiert dies für aus einer Datei installierte Apps. Öffne App-Info, tippe auf ⋮, dann auf Eingeschränkte Einstellungen zulassen, und versuche es erneut.</string>
+    <string name="restricted_app_info">App-Info</string>
+    <string name="licences_title">Lizenzen</string>
+    <string name="licences_source_head">Quellcode</string>
+    <string name="licences_no_text">%s braucht hier keinen Lizenztext.</string>
+    <string name="licences_licence">Audio Reader ist freie Software: GPL-3.0-only, Copyright wander wildwood. Was darunter liegt, behält seine eigenen Lizenzen, unten aufgeführt.</string>
+    <string name="licences_back">Zurück</string>
+    <string name="about_no_browser_address">Es ist kein Browser installiert. Die Adresse lautet %1$s.</string>
+    <string name="licences_full_head">Vollständige Texte</string>
+    <string name="licences_full_gpl">GNU General Public License v3 (vollständiger Text)</string>
+    <string name="licences_full_apache">Apache License 2.0 (vollständiger Text)</string>
+    <string name="licences_full_ofl">SIL Open Font License 1.1 (vollständiger Text)</string>
+    <!-- shared-about: contact row + privacy section (edit in /opt/projects/shared-about) -->
+    <string name="about_write_to">Schreib an %1$s</string>
+    <string name="about_open_drawer">%1$s öffnen</string>
+    <string name="about_close_drawer">%1$s schließen</string>
+    <string name="about_contact_head">Kontakt</string>
+    <string name="about_links_head">Links</string>
+    <string name="about_no_mail_app">Es ist keine E-Mail-App installiert. Die Adresse lautet %1$s.</string>
+    <string name="privacy_who_title">Wer wir sind</string>
+    <string name="privacy_who">Diese App wird von wander wildwood gemacht, einem unabhängigen Entwickler: eine Person, kein Unternehmen. Damit ist wander wildwood verantwortlich für alles, was die App selbst verarbeitet, und das ist sehr wenig. Was du eingibst, bleibt auf diesem Telefon. Nach außen gehen nur die Anfragen an deinen eigenen Audiobookshelf-Server oder deine Nextcloud, wenn du einen hinzufügst, und an LibriVox und das Internet Archive, wenn du LibriVox einschaltest: Anfragen nach Bücherlisten und ihren Kapiteln, was du in die Suche tippst (nur an LibriVox), und jedes von dir gewählte Buch. Anfragen an deinen eigenen Server tragen deinen API-Schlüssel oder dein App-Passwort. Keine trägt deine Stelle in einem Buch. Beim Entwickler kommt nichts an.</string>
+    <string name="privacy_contact_title">Wie du uns erreichst</string>
+    <string name="privacy_contact">Schreib an email@wanderthe.dev, zu deinen Daten oder allem anderen.</string>
+    <string name="privacy_rights_title">Deine Rechte</string>
+    <string name="privacy_rights">Nach der DSGVO kannst du Auskunft über die zu dir gespeicherten Daten verlangen, ihre Berichtigung oder Löschung, die Einschränkung oder einen Widerspruch gegen ihre Verarbeitung, eine Kopie mitnehmen, eine Einwilligung widerrufen und dich bei einer Datenschutzbehörde beschweren. Da die App das Gespeicherte nur auf deinem Telefon hält, kannst du das meiste selbst tun: ein Buch vom Regal entfernen oder seine heruntergeladenen Dateien löschen, deine Stellen und Lesezeichen mit Stellen und Lesezeichen speichern in eine Datei sichern, einen Server unter Einstellungen vergessen, die App-Daten in den Android-Einstellungen löschen oder die App deinstallieren. Dein eigener Server ist deiner: Was er aufbewahrt, liegt bei dir.</string>
+    <string name="privacy_basis_title">Rechtsgrundlage und Speicherdauer</string>
+    <string name="privacy_basis">Die App gibt dem Entwickler keine personenbezogenen Daten, also braucht der Entwickler dafür keine Rechtsgrundlage nach der DSGVO. Was die App auf diesem Telefon tut, tut sie für dich und deine eigene Nutzung. Wenn sie einen Dienst oder Server kontaktiert, tut sie das, um eine von dir genutzte Funktion bereitzustellen (Artikel 6 Absatz 1 Buchstabe b DSGVO).</string>
+    <string name="privacy_kept">Was die App auf diesem Telefon speichert, bleibt, bis du es löschst, die App-Daten in den Android-Einstellungen löschst oder die App deinstallierst. Alles, was außerhalb der App gespeichert, geteilt oder synchronisiert wird, bleibt dort, bis es dort entfernt wird. Wie lange ein Dienst oder Server eine Anfrage aufbewahrt, bestimmt der, der ihn betreibt.</string>
+    <string name="privacy_home">Wenn Home, der Launcher des Autors, auf dem Telefon ist, folgt die App dessen Dunkelmodus-Schalter. Sie fragt Home nur, ob der dunkle Modus an ist, und die Antwort bleibt auf dem Telefon.</string>
+    <string name="legal_updated">Zuletzt aktualisiert am 29. Dezember 2026.</string>
+    <!-- /shared-about -->
+    <string name="settings_dark">Dunkler Modus</string>
+    <string name="settings_dark_note">Weißer Text auf schwarzem Bildschirm</string>
+    <string name="page_arrow_previous">Vorherige Seite</string>
+    <string name="page_arrow_next">Nächste Seite</string>
+    <!-- LibriVox: public-domain audiobooks, off until turned on in Settings. -->
+    <string name="settings_librivox">LibriVox</string>
+    <string name="settings_librivox_note">Freie Hörbücher aus der Public Domain, aus dem Internet</string>
+    <string name="settings_librivox_books">LibriVox-Bücher</string>
+    <string name="settings_librivox_none">Noch keine — finde sie in der Suche</string>
+    <string name="librivox_title">LibriVox</string>
+    <string name="librivox_intro">Freie Hörbücher gemeinfreier Bücher, gelesen von LibriVox-Freiwilligen. Die Suche findet sie unter deinen eigenen Büchern: Tippe eines an, um es hinzuzufügen und anzuhören. Es wird aus dem Internet abgespielt; lade es herunter, um ohne Internet zu hören.</string>
+    <string name="librivox_none_yet">Noch keine LibriVox-Bücher. Suche nach einem Titel oder dem Nachnamen eines Autors.</string>
+    <string name="librivox_your_books">Deine LibriVox-Bücher</string>
+    <string name="librivox_on_phone">Auf diesem Telefon</string>
+    <string name="librivox_streams">Spielt aus dem Internet</string>
+    <string name="librivox_credit">Aufnahmen von LibriVox-Freiwilligen (librivox.org), in den Vereinigten Staaten gemeinfrei; anderswo kann das Buch selbst noch urheberrechtlich geschützt sein. Das Audio kommt vom Internet Archive.</string>
+    <string name="librivox_cd_take_off">Von diesem Telefon entfernen</string>
+    <string name="librivox_cd_remove">Aus der Bibliothek entfernen</string>
+    <!-- Dialog asking to download a LibriVox book. %1$s is the title, %2$s a size such as 360 MB -->
+    <string name="librivox_keep_title">„%1$s“ auf dieses Telefon herunterladen? Es ist etwa %2$s groß.</string>
+    <string name="librivox_take_off_title">„%1$s“ von diesem Telefon entfernen? Es wird wieder aus dem Internet abgespielt, von derselben Stelle.</string>
+    <string name="librivox_take_off_action">Entfernen</string>
+    <string name="librivox_remove_title">„%1$s“ aus der Bibliothek entfernen? Deine Stelle und Lesezeichen darin gehen ebenfalls verloren.</string>
+    <string name="librivox_remove_downloaded_title">„%1$s“ aus der Bibliothek entfernen? Der Download, deine Stelle und deine Lesezeichen darin gehen ebenfalls verloren.</string>
+    <string name="librivox_remove_action">Entfernen</string>
+    <string name="search_from_librivox">Von LibriVox</string>
+    <string name="librivox_in_library">In deiner Bibliothek</string>
+    <string name="librivox_searching">Wird gesucht…</string>
+    <string name="librivox_found_none">Nichts gefunden. LibriVox gleicht den Anfang eines Titels oder den Nachnamen eines Autors ab.</string>
+    <string name="librivox_adding">„%1$s“ wird hinzugefügt…</string>
+    <string name="librivox_unreachable">LibriVox war nicht erreichbar.</string>
+    <string name="librivox_answered">LibriVox hatte ein Problem. Versuche es später erneut (Fehler %1$d).</string>
+    <string name="librivox_unreadable">LibriVox hat etwas gesendet, das diese App nicht lesen konnte.</string>
+    <string name="librivox_book_empty">LibriVox hat für dieses Buch keine Aufnahmen aufgeführt.</string>
+    <string name="librivox_cannot_play">Dieses Buch konnte nicht abgespielt werden. Ein LibriVox-Buch wird aus dem Internet abgespielt, bis es heruntergeladen ist: Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="library_download_failed_short">Download fehlgeschlagen</string>
+</resources>
